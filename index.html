@@ -390,42 +390,44 @@
   /* Home fills one page: hero + four large boxes (2x2) + safety, no scrolling.
      The boxes stretch to take every bit of the available height. */
   #homeScreen{overflow:hidden; gap:8px; padding-bottom:2px}
-  #devCredit{flex:none; align-self:center; margin:0; text-align:center; direction:ltr; white-space:nowrap;
-    font-size:13.5px; font-weight:700; line-height:1.35; color:var(--muted);
-    background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 16px}
-  #devCredit span{color:#19d3c5; font-weight:900}
-  .hero{width:100%; flex:0 1 21dvh; min-height:84px;
+  .hero{width:min(100%,56dvh); aspect-ratio:3/2; flex:none;
     background:linear-gradient(135deg,#07294f,#04182f)}
-  .hero img{height:100%; aspect-ratio:auto; object-fit:contain; object-position:center}
+  .hero img{width:100%; height:100%; aspect-ratio:auto; object-fit:cover; object-position:center}
   #homeScreen .safety{width:100%; padding:8px 12px}
   #homeScreen .safety p{font-size:12px; line-height:1.45}
   #moduleList{width:100%; flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-  .module{min-height:0; height:100%; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:11px; padding:14px 12px; overflow:hidden}
+  .module{min-height:0; height:100%; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:9px; padding:12px; overflow:hidden}
   .module .mtext{flex:none; text-align:center}
   .module h2, html[dir="rtl"] .module h2{text-align:center}
   .module .micon{order:1}
   .module .mtext{order:2}
   .module{position:relative}
   .module .num{position:absolute; top:7px; inset-inline-end:10px}
-  .module .micon{width:56px; height:56px; border-radius:17px}
-  .module .micon svg{width:31px; height:31px}
-  .module h2{font-size:20px}
+  .module .micon{width:50px; height:50px; border-radius:15px}
+  .module .micon svg{width:28px; height:28px}
+  .module h2{font-size:19px}
   .module p{font-size:13px; line-height:1.45; margin-top:5px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
   @media (max-width:600px){
-    .hero{flex-basis:13.5dvh; min-height:56px}
     #homeScreen .safety{padding:8px 11px}
     #homeScreen .safety p{font-size:11.5px; line-height:1.4}
-    .module{gap:9px; padding:12px 9px}
-    .module .micon{width:50px; height:50px; border-radius:15px}
-    .module .micon svg{width:28px; height:28px}
+    .module{gap:8px; padding:11px 9px}
+    .module .micon{width:46px; height:46px; border-radius:14px}
+    .module .micon svg{width:26px; height:26px}
     .module h2{white-space:nowrap}
     .module p{-webkit-line-clamp:3}
     .module .num{font-size:11.5px; line-height:1.25}
     .module h2{font-size:18px}
     .module p{font-size:12px; line-height:1.42}
     }
+  @media (max-height:820px){
+    .module{gap:7px; padding:10px 11px}
+    .module .micon{width:44px; height:44px; border-radius:13px}
+    .module .micon svg{width:25px; height:25px}
+    .module h2{font-size:18px}
+    .module p{font-size:12px; line-height:1.4}
+    }
   @media (max-height:700px){
-    .hero{flex-basis:15dvh; min-height:62px}
+    .hero{width:min(100%,50dvh)}
     #homeScreen .safety{padding:7px 11px}
     #homeScreen .safety p{font-size:11px; line-height:1.35}
     .module{gap:7px; padding:10px 11px}
@@ -619,44 +621,50 @@
     #tagline{display:none}
   }
 
-  /* ===== Install prompt (bottom card) ===== */
+  /* ===== Install prompt (compact bottom card) ===== */
   #installCard{
-    position:fixed; z-index:40; left:12px; right:12px; max-width:560px; margin:0 auto;
-    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    background:#f4f8fb; color:#12233d; border:2px solid #19b8a6; border-radius:22px;
-    box-shadow:0 18px 44px rgba(0,0,0,.5); padding:16px 16px 14px;
-    animation:installUp .35s ease-out;
+    position:fixed; z-index:40; left:10px; right:10px; max-width:560px; margin:0 auto;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:#f4f8fb; color:#12233d; border:2px solid #19b8a6; border-radius:18px;
+    box-shadow:0 14px 36px rgba(0,0,0,.5); padding:8px 10px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px;
   }
   #installCard[hidden]{display:none}
-  @keyframes installUp{from{transform:translateY(24px); opacity:0}to{transform:none; opacity:1}}
-  @media (prefers-reduced-motion: reduce){ #installCard{animation:none} }
   #installClose{
-    position:absolute; top:10px; inset-inline-end:10px; width:38px; height:38px; border-radius:50%;
+    order:2; flex:none; align-self:flex-start; margin-top:2px; width:30px; height:30px; border-radius:50%;
     border:0; background:#e4ebf2; color:#40536b; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
   }
-  #installClose svg{width:17px; height:17px}
+  #installClose svg{width:14px; height:14px}
   #installClose:active{transform:scale(.94)}
-  .install-top{display:flex; gap:13px; align-items:center; padding-inline-end:40px}
-  .install-top img{width:62px; height:62px; border-radius:15px; flex:none; display:block;
+  .install-top{flex:1 1 230px; min-width:0; display:flex; gap:10px; align-items:center}
+  .install-top img{width:42px; height:42px; border-radius:11px; flex:none; display:block;
     box-shadow:0 4px 14px rgba(6,42,94,.35)}
-  #installTitle{margin:0; font-size:20px; font-weight:900; line-height:1.3}
-  #installBody{margin:3px 0 0; color:#4c5f78; font-size:14px; font-weight:600; line-height:1.5}
-  #installSteps{margin:13px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px}
+  #installTitle{margin:0; font-size:16px; font-weight:900; line-height:1.25}
+  #installBody{margin:1px 0 0; color:#4c5f78; font-size:12px; font-weight:600; line-height:1.38;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  #installSteps{flex:1 1 100%; order:3; margin:6px 0 2px; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px}
   #installSteps[hidden]{display:none}
-  #installSteps li{display:flex; gap:10px; align-items:flex-start; font-size:14.5px; font-weight:700; line-height:1.5}
-  #installSteps .n{flex:none; width:24px; height:24px; border-radius:50%; background:#0a8a6a; color:#fff;
-    font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center; margin-top:1px}
-  #installNote{margin:11px 0 0; background:#fdf3e0; border:1.5px solid #f5b544; border-radius:12px;
-    padding:8px 11px; font-size:13.5px; font-weight:700; line-height:1.55; color:#5c4305}
+  #installSteps li{display:flex; gap:9px; align-items:flex-start; font-size:13.5px; font-weight:700; line-height:1.45}
+  #installSteps .n{flex:none; width:22px; height:22px; border-radius:50%; background:#0a8a6a; color:#fff;
+    font-size:12.5px; font-weight:900; display:flex; align-items:center; justify-content:center; margin-top:1px}
+  #installNote{flex:1 1 100%; order:4; margin:4px 0 2px; background:#fdf3e0; border:1.5px solid #f5b544; border-radius:11px;
+    padding:7px 10px; font-size:12.5px; font-weight:700; line-height:1.5; color:#5c4305}
   #installNote[hidden]{display:none}
-  .install-btns{display:flex; gap:10px; margin-top:14px}
-  #installBtn{flex:1.6; min-height:54px; border:0; border-radius:14px; cursor:pointer; color:#fff;
-    background:linear-gradient(135deg,#0d9b78,#07755c); font-family:inherit; font-size:17px; font-weight:900;
-    box-shadow:0 8px 20px rgba(10,138,106,.35)}
-  #installLater{flex:1; min-height:54px; border:2px solid #c3d2e2; border-radius:14px; cursor:pointer;
-    background:#fff; color:#12233d; font-family:inherit; font-size:16px; font-weight:900}
+  .install-btns{order:1; flex:0 0 118px; display:flex; flex-direction:column; gap:4px}
+  #installBtn{min-height:37px; border:0; border-radius:11px; cursor:pointer; color:#fff;
+    background:linear-gradient(135deg,#0d9b78,#07755c); font-family:inherit; font-size:15.5px; font-weight:900;
+    box-shadow:0 6px 16px rgba(10,138,106,.35); padding:2px 8px}
+  #installLater{min-height:29px; border:2px solid #c3d2e2; border-radius:11px; cursor:pointer;
+    background:#fff; color:#12233d; font-family:inherit; font-size:13.5px; font-weight:900; padding:1px 8px}
   #installBtn:active, #installLater:active{transform:scale(.98)}
+  @media (max-width:600px){
+    .install-top{flex-basis:175px}
+    .install-top img{width:38px; height:38px}
+    #installTitle{font-size:15px}
+    #installBody{font-size:11.5px; -webkit-line-clamp:3}
+    .install-btns{flex-basis:104px}
+  }
 </style>
 </head>
 <body>
@@ -682,7 +690,6 @@
     <div class="hero">
       <img src="assets/no-worry-bridge.jpg" alt="No Worry Bridge — doctor and patient communicating by phone. Every Patient Deserves to Be Heard. Developed by Ashraf Heikal">
     </div>
-    <p id="devCredit">Developed by <span>Ashraf Heikal</span></p>
     <nav id="moduleList" aria-label="No Worry Bridge"></nav>
     <div class="safety" role="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></svg>
