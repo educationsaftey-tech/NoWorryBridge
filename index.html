@@ -849,6 +849,76 @@
     .hero{width:min(90%,29dvh)}
     #moduleList{min-height:214px}
   }
+
+  /* ===== Safety margins: ~1cm top, ~0.5cm bottom, everything on screen =====
+     The whole app sits inside a clear safety frame so the language name
+     (English) and the app name at the top are never hidden or clipped by
+     the phone/browser edge. Bridge icons and hero shrink to pay for the
+     margins, so the home screen still fits exactly one page and every
+     word stays fully visible. */
+  main{max-width:580px; gap:5px;
+    padding:calc(38px + env(safe-area-inset-top,0px)) 16px
+      calc(19px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  #topbar{padding:0; row-gap:2px}
+  #backBtn, #uiLangBtn{min-height:36px; padding:3px 12px; font-size:13.5px; flex:none}
+  #backSpacer{height:36px}
+  #backBtn svg{width:15px; height:15px}
+  #uiLangBtn svg{width:16px; height:16px}
+  #uiLangBtn .chev{width:13px; height:13px}
+  #uiLangName{white-space:nowrap; overflow:visible}
+  .brand h1{font-size:17.5px; line-height:1.2; white-space:nowrap}
+  #tagline{display:block; font-size:9px; line-height:1.35; white-space:nowrap}
+  #homeScreen{gap:6px; overflow:hidden; padding-bottom:0}
+  .hero{width:min(90%,30dvh); border-radius:15px}
+  #moduleList{gap:7px; flex:1 1 auto; min-height:0;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .module{gap:3px; padding:7px 6px; border-radius:15px; overflow:visible}
+  .module .micon{width:31px; height:31px; border-radius:10px}
+  .module .micon svg{width:19px; height:19px}
+  .module h2, html[dir="rtl"] .module h2{font-size:15px; line-height:1.25; white-space:normal}
+  .module p{font-size:10.5px; line-height:1.36; margin-top:2px; min-height:2.72em; overflow:visible}
+  .module .num{top:5px; inset-inline-end:8px; font-size:10.5px}
+  #homeScreen .safety{min-height:56px; padding:6px 10px; gap:8px; border-radius:13px}
+  #homeScreen .safety svg{width:18px; height:18px}
+  #homeScreen .safety p{font-size:10.5px; line-height:1.38}
+  #installCard{border-radius:13px; padding:6px 8px}
+  .install-top img{width:28px; height:28px; border-radius:8px}
+  #installTitle{font-size:12.5px}
+  #installBtn, #installLater{min-height:34px}
+  #installBtn{padding:2px 12px; font-size:13px}
+  #installLater{padding:2px 9px; font-size:12px}
+  @media (max-width:600px){
+    main{padding-inline:14px}
+    .brand h1{font-size:17px}
+    .hero{width:min(90%,29dvh)}
+    .module .micon{width:30px; height:30px}
+    .module .micon svg{width:18px; height:18px}
+    .module h2, html[dir="rtl"] .module h2{font-size:14.5px}
+    .module p{font-size:10px}
+  }
+  @media (max-height:720px){
+    .hero{width:min(88%,26dvh)}
+    .module .micon{width:28px; height:28px; border-radius:9px}
+    .module .micon svg{width:17px; height:17px}
+    .module h2, html[dir="rtl"] .module h2{font-size:14px}
+    .module p{font-size:9.8px}
+    #homeScreen .safety{min-height:52px}
+  }
+  @media (max-height:620px){
+    #homeScreen{overflow:hidden}
+    #tagline{display:block}
+    .hero{width:min(86%,22dvh)}
+    #moduleList{flex:1 1 auto; min-height:0}
+    .module{gap:2px; padding:5px}
+    .module .micon{width:25px; height:25px}
+    .module .micon svg{width:15px; height:15px}
+  }
+
+  /* ===== Inner-screen safety space: 0.5cm above every inner screen =====
+     VoiceBridge language selectors (and ICU / board screens) get a clear
+     0.5cm gap under the app name, so nothing sits tight against the top. */
+  #liveScreen, #icuScreen, #boardScreen{padding-top:19px}
+  #liveScreen .langbox{margin-top:2px}
 </style>
 </head>
 <body>
