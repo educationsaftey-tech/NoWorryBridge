@@ -382,9 +382,9 @@
   .module .num{color:var(--a); font-weight:900; font-size:13px; direction:ltr; order:2}
   .module .micon{order:1}
   .module .mtext{order:3}
-  .module.family .num{order:0}
-  .module.family .micon{order:0}
-  .module.family .mtext{order:0}
+  .module.family .num{order:3}
+  .module.family .micon{order:1}
+  .module.family .mtext{order:2}
   .module .mtext{flex:1; min-width:0}
   .module h2{margin:0; font-size:17.5px; font-weight:900; line-height:1.3; direction:ltr; text-align:start; overflow-wrap:anywhere}
   html[dir="rtl"] .module h2{text-align:right}
@@ -397,29 +397,42 @@
   /* Home fills one page: hero + all five boxes + safety, no scrolling.
      The boxes stretch to take every bit of the available height. */
   #homeScreen{overflow:hidden; gap:8px; padding-bottom:2px}
-  .hero{width:100%; flex:0 1 29dvh; min-height:108px;
+  .hero{width:100%; flex:0 1 21dvh; min-height:84px;
     background:linear-gradient(135deg,#07294f,#04182f)}
   .hero img{height:100%; aspect-ratio:auto; object-fit:contain; object-position:center}
   #homeScreen .safety{width:100%; padding:8px 12px}
   #homeScreen .safety p{font-size:12px; line-height:1.45}
-  #moduleList{width:100%; flex:1 1 auto; min-height:0; grid-template-rows:1fr 1fr .58fr}
-  .module{min-height:0; height:100%; justify-content:center; gap:5px; padding:10px 13px}
+  #moduleList{width:100%; flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,.78fr) minmax(0,.62fr)}
+  .module.eye{grid-column:1/-1; flex-direction:row; align-items:center; border-color:#19d3c5; background:#0a2536}
+  .module.eye .num{order:3} .module.eye .micon{order:1} .module.eye .mtext{order:2}
+  .module.eye h2{font-size:20px}
+  .module.eye .micon{background:#0d3a3a; color:#19d3c5}
+  .module{min-height:0; height:100%; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; padding:8px 12px; overflow:hidden}
+  .module .micon{order:1}
+  .module .mtext{order:2}
+  .module{position:relative}
+  .module .num{position:absolute; top:7px; inset-inline-end:10px}
   .module.family{min-height:0}
-  .module .micon{width:38px; height:38px}
-  .module p{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .module .micon{width:32px; height:32px; border-radius:10px}
+  .module .micon svg{width:19px; height:19px}
+  .module h2{font-size:16.5px}
+  .module p{font-size:11.5px; line-height:1.38; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
   @media (max-width:600px){
-    .hero{flex-basis:24dvh}
+    .hero{flex-basis:13.5dvh; min-height:56px}
     #homeScreen .safety{padding:8px 11px}
     #homeScreen .safety p{font-size:11.5px; line-height:1.4}
-    .module{gap:3px; padding:9px 12px}
-    .module .micon{width:32px; height:32px; border-radius:10px}
-    .module .micon svg{width:19px; height:19px}
-    .module h2{font-size:16.5px}
-    .module p{font-size:11.5px; line-height:1.4}
-    .module.family h2{font-size:20px}
+    .module{gap:7px; padding:7px 9px}
+    .module .micon{width:28px; height:28px; border-radius:9px}
+    .module .micon svg{width:17px; height:17px}
+    .module h2{white-space:nowrap}
+    .module p{-webkit-line-clamp:3}
+    .module .num{font-size:11.5px; line-height:1.25}
+    .module h2{font-size:15.5px}
+    .module p{font-size:10.5px; line-height:1.35}
+    .module.family h2,.module.eye h2{font-size:19px}
   }
   @media (max-height:700px){
-    .hero{flex-basis:20dvh; min-height:86px}
+    .hero{flex-basis:15dvh; min-height:62px}
     #homeScreen .safety{padding:7px 11px}
     #homeScreen .safety p{font-size:11px; line-height:1.35}
     .module{gap:3px; padding:8px 11px}
@@ -629,7 +642,7 @@
     #icuAlert b{font-size:16px}
   }
   @media (max-width:400px){
-    .module{min-height:104px; padding:11px 12px; gap:5px}
+    .module{min-height:0; padding:7px 9px; gap:7px}
     .module .micon{width:38px; height:38px; border-radius:11px}
     .module .micon svg{width:21px; height:21px}
     .module p{font-size:11.5px}
@@ -639,6 +652,87 @@
     .icu-tile{min-height:108px; font-size:17px}
     .board-tile{font-size:15px; min-height:88px}
     #tagline{display:none}
+  }
+  /* ===== EyeBridge — experimental eye-gaze control ===== */
+  #eyeScreen{overflow:hidden; gap:8px}
+  #eyeDisclaimer{margin:0; background:var(--amber-soft); border:1.5px solid var(--amber); border-radius:14px;
+    padding:8px 12px; font-size:12.5px; font-weight:700; line-height:1.55; flex:none}
+  #eyeDisclaimer b{color:var(--amber)}
+  #eyeBar{display:flex; gap:9px; align-items:stretch; flex:none}
+  #eyeStage{position:relative; width:118px; flex:none; aspect-ratio:4/3; border-radius:13px; overflow:hidden; background:#000; border:1.5px solid var(--line)}
+  #eyeStage[hidden]{display:none}
+  #eyeVideo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
+  #eyeControls{flex:1; min-width:0; display:flex; flex-direction:column; gap:7px}
+  #eyeStatus{margin:0; font-size:14px; font-weight:800; line-height:1.45; color:var(--muted)}
+  #eyeStatus.err{color:var(--danger)}
+  #eyeStatus.ok{color:var(--b)}
+  .eye-btns{display:flex; gap:8px}
+  .eye-btns button{flex:1; min-height:48px; border-radius:13px; cursor:pointer; font-family:inherit;
+    font-size:15px; font-weight:900; padding:5px 8px; line-height:1.3}
+  #eyeStartBtn{border:0; color:#fff; background:linear-gradient(135deg,#1b7fd4,#0a8a6a)}
+  #eyeStartBtn.on{background:var(--danger-soft); color:var(--danger); border:2px solid var(--danger)}
+  #eyeCalibBtn{border:2px solid var(--a); background:var(--a-soft); color:var(--ink)}
+  .eye-btns button:disabled{opacity:.45}
+  #eyeGrid{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); gap:10px;
+    flex:1 1 auto; min-height:0}
+  #eyeGrid[hidden]{display:none}
+  .eye-tile{position:relative; border-radius:20px; background:var(--card2); border:2px solid var(--line);
+    color:var(--ink); font-family:inherit; cursor:pointer; padding:0; overflow:hidden;
+    display:flex; flex-direction:column; min-height:0; text-align:center}
+  .eye-tile:active{transform:scale(.99)}
+  .eye-tile .tile-img{flex:1 1 auto; min-height:0; height:auto}
+  .eye-tile .eye-label{display:block; padding:9px 8px 11px; font-size:clamp(19px,5.6vw,26px); font-weight:900; line-height:1.3}
+  .eye-tile.nav{align-items:center; justify-content:center; gap:8px; padding:12px}
+  .eye-tile.nav svg{width:46px; height:46px; color:#19d3c5}
+  .eye-tile.nav .eye-label{padding:0}
+  .eye-tile.danger{border-color:var(--danger); background:#2a1719}
+  .eye-tile.gazing{border-color:#19d3c5; box-shadow:0 0 0 3px #19d3c5}
+  .dwell-ring{position:absolute; top:9px; inset-inline-end:9px; width:44px; height:44px; border-radius:50%;
+    display:none; pointer-events:none;
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+            mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px))}
+  .eye-tile.gazing .dwell-ring, .eye-confirm-btn.gazing .dwell-ring{display:block}
+  #eyeConfirm{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px}
+  #eyeConfirm[hidden]{display:none}
+  #eyeConfirmBox{background:var(--card); border:2px solid var(--amber); border-radius:18px; padding:14px 16px;
+    text-align:center; flex:none}
+  #eyeConfirmQ{margin:0; color:var(--muted); font-size:16px; font-weight:800; line-height:1.45}
+  #eyeConfirmSay{margin:3px 0 0; font-size:clamp(28px,8vw,42px); font-weight:900; line-height:1.35; overflow-wrap:anywhere}
+  .eye-confirm-btns{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1 1 auto; min-height:0}
+  .eye-confirm-btn{position:relative; border-radius:22px; cursor:pointer; font-family:inherit; color:#fff;
+    font-size:clamp(30px,9vw,46px); font-weight:900; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:8px; min-height:0}
+  .eye-confirm-btn svg{width:54px; height:54px}
+  #eyeYesBtn{border:3px solid var(--b); background:#0d332a}
+  #eyeNoBtn{border:3px solid var(--danger); background:#3d1a17}
+  .eye-confirm-btn.gazing{box-shadow:0 0 0 4px #19d3c5}
+  #eyeSent{background:#0d332a; border:2px solid var(--b); border-radius:16px; padding:12px 15px;
+    text-align:center; font-size:clamp(20px,6vw,28px); font-weight:900; line-height:1.4; flex:none}
+  #eyeSent[hidden]{display:none}
+  #gazeDot{position:fixed; width:26px; height:26px; border-radius:50%; z-index:80; pointer-events:none;
+    border:3px solid #19d3c5; background:rgba(25,211,197,.28); transform:translate(-50%,-50%); display:none}
+  #eyeCalib{position:fixed; inset:0; z-index:85; background:rgba(4,10,20,.96); display:flex;
+    flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:22px; text-align:center}
+  #eyeCalib[hidden]{display:none}
+  #eyeCalibText{position:absolute; top:9dvh; left:22px; right:22px; margin:0 auto; font-size:clamp(21px,6vw,30px); font-weight:900; line-height:1.45; max-width:520px}
+  #eyeCalibStep{position:absolute; top:calc(9dvh + 86px); left:0; right:0; color:var(--muted); font-size:15px; font-weight:800; direction:ltr}
+  #eyeCalibTarget{position:absolute; width:54px; height:54px; border-radius:50%; border:4px solid #19d3c5;
+    background:rgba(25,211,197,.25); transform:translate(-50%,-50%); transition:left .35s, top .35s}
+  #eyeCalibTarget::after{content:""; position:absolute; inset:19px; border-radius:50%; background:#19d3c5}
+  #eyeCalibCancel{min-height:50px; border:2px solid var(--line); border-radius:13px; background:var(--card);
+    color:var(--ink); font-family:inherit; font-size:16px; font-weight:900; padding:6px 22px; cursor:pointer; margin-top:auto}
+  @media (max-width:600px){
+    #eyeScreen{gap:7px}
+    #eyeSubtitle{font-size:12.5px}
+    #eyeDisclaimer{font-size:11.5px; line-height:1.45; padding:7px 10px}
+    #eyeStatus{font-size:13px}
+    #eyeScreen .seg button{min-height:40px}
+  }
+  @media (max-height:700px){
+    #eyeDisclaimer{font-size:11.5px; padding:7px 10px}
+    #eyeStage{width:92px}
+    .eye-btns button{min-height:42px; font-size:14px}
+    .eye-tile .eye-label{font-size:19px; padding:7px 6px 9px}
   }
 </style>
 </head>
@@ -827,10 +921,59 @@
     <div class="board-grid" id="boardGrid"></div>
   </section>
 
+  <section id="eyeScreen" class="screen" hidden>
+    <div class="screen-head">
+      <div>
+        <h2><span class="num">05.</span> EyeBridge <span class="exp-badge" id="eyeExp">Experimental</span></h2>
+        <p id="eyeSubtitle">Eye-gaze control</p>
+      </div>
+    </div>
+    <div class="speak-row">
+      <span class="lbl2" id="eyeSpeakInLabel">Speak in</span>
+      <div class="seg">
+        <button id="eyeSpeakA" type="button"></button>
+        <button id="eyeSpeakB" type="button"></button>
+      </div>
+    </div>
+    <p id="eyeDisclaimer" role="note"></p>
+    <div id="eyeBar">
+      <div id="eyeStage" hidden>
+        <video id="eyeVideo" playsinline muted aria-label="Camera preview"></video>
+      </div>
+      <div id="eyeControls">
+        <p id="eyeStatus" role="status" aria-live="polite"></p>
+        <div class="eye-btns">
+          <button id="eyeStartBtn" type="button">Start eye control</button>
+          <button id="eyeCalibBtn" type="button">Calibrate</button>
+        </div>
+      </div>
+    </div>
+    <div id="eyeSent" role="alert" hidden></div>
+    <div id="eyeGrid"></div>
+    <div id="eyeConfirm" hidden>
+      <div id="eyeConfirmBox">
+        <p id="eyeConfirmQ"></p>
+        <p id="eyeConfirmSay" dir="auto"></p>
+      </div>
+      <div class="eye-confirm-btns">
+        <button class="eye-confirm-btn" id="eyeYesBtn" type="button" data-eye="yes">
+          <span class="dwell-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+          <span id="eyeYesText">Yes</span>
+        </button>
+        <button class="eye-confirm-btn" id="eyeNoBtn" type="button" data-eye="no">
+          <span class="dwell-ring" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <span id="eyeNoText">No</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
   <section id="familyScreen" class="screen" hidden>
     <div class="screen-head">
       <div>
-        <h2><span class="num">05.</span> FamilyBridge</h2>
+        <h2><span class="num">06.</span> FamilyBridge</h2>
       </div>
     </div>
     <div class="fam-langs">
@@ -853,6 +996,13 @@
   </section>
 </main>
 <div id="flashOverlay" aria-hidden="true"></div>
+<div id="gazeDot" aria-hidden="true"></div>
+<div id="eyeCalib" hidden role="dialog" aria-modal="true">
+  <div id="eyeCalibTarget" aria-hidden="true"></div>
+  <p id="eyeCalibText"></p>
+  <div id="eyeCalibStep"></div>
+  <button id="eyeCalibCancel" type="button">Cancel</button>
+</div>
 
 
 <div id="backdrop" hidden>
@@ -2848,7 +2998,8 @@
     zap:'<path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5z"/>',
     home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>',
     food:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11"/><path d="M17 3c-1.8 1.8-2.5 5-2.5 8H17v10M17 3v18"/>',
-    family:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.6"/><path d="M15.5 14.6a5 5 0 0 1 5 5.4"/>'
+    family:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.6"/><path d="M15.5 14.6a5 5 0 0 1 5 5.4"/>',
+    eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>'
   };
   function icon(name, cls){
     return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.message) + "</svg>";
@@ -2858,7 +3009,8 @@
     {id:"sign", num:"02", name:"SignBridge", sub:"signSub", icon:"hand", cls:""},
     {id:"icu", num:"03", name:"ICU Bridge", sub:"icuSub", icon:"image", cls:"icu"},
     {id:"visual", num:"04", name:"VisualBridge", sub:"visualSub", icon:"grid", cls:""},
-    {id:"family", num:"05", name:"FamilyBridge", sub:null, icon:"family", cls:"family"}
+    {id:"eye", num:"05", name:"EyeBridge", sub:"eyeSub", icon:"eye", cls:"eye"},
+    {id:"family", num:"06", name:"FamilyBridge", sub:null, icon:"family", cls:"family"}
   ];
   var BOARD_ITEMS = {
     sign:[["yes","check"],["no","x"],["thankyou","heart"],["help","help"],
@@ -3279,11 +3431,13 @@
   function showScreen(name){
     if (name !== "live" && state !== "idle") endConversation(null);
     if (name !== "board") stopSignCam();
+    if (name !== "eye" && eyeRunning) stopEyeCam();
     currentScreen = name;
     $("homeScreen").hidden = name !== "home";
     $("liveScreen").hidden = name !== "live";
     $("icuScreen").hidden = name !== "icu";
     $("boardScreen").hidden = name !== "board";
+    $("eyeScreen").hidden = name !== "eye";
     $("familyScreen").hidden = name !== "family";
     $("backBtn").hidden = name === "home";
     $("backSpacer").style.display = name === "home" ? "" : "none";
@@ -3787,8 +3941,570 @@
     if (lastCamSay) speak(lastCamSay.say, lastCamSay.lang, function(){});
   });
   document.addEventListener("visibilitychange", function(){
-    if (document.hidden) stopSignCam();
+    if (document.hidden){ stopSignCam(); if (eyeRunning) stopEyeCam(); }
   });
+  /* ===== EyeBridge — experimental eye-gaze control =====
+     Front camera + MediaPipe FaceMesh iris landmarks, on-device only.
+     The patient looks at one of six large tiles and holds the gaze for
+     about 2 seconds (progress ring), then confirms Yes / No the same way.
+     Touch works at all times as a fallback. This is an approximation from
+     a phone camera — not a medical eye tracker (e.g. Tobii) — so every
+     choice needs human confirmation. No video is recorded or sent; only
+     the recognition model is downloaded (first use needs internet). */
+  var EYE = {
+    en:{sub:"Eye-gaze control for patients who cannot move their hands",exp:"Experimental",
+      disclaimer:"Experimental — not a medical device and not as accurate as a Tobii eye tracker. Needs good light and the phone fixed in front of the patient. Staff must confirm every choice. No video leaves this device.",
+      start:"Start eye control",stop:"Stop eye control",calibrate:"Calibrate",cancel:"Cancel",
+      hint:"Look at a picture and hold your gaze for 2 seconds — or tap it.",
+      loading:"Loading the eye model…",looking:"Looking for your face… keep your eyes on the screen.",
+      noFace:"Face not seen — good light, phone fixed in front of the patient, about 30–60 cm away.",
+      denied:"Camera is blocked. Allow the camera in browser settings — or tap the pictures.",
+      fail:"Eye control could not start here (the model needs internet the first time). Tap the pictures instead.",
+      more:"More",backTile:"Back",confirmQ:"You chose — is this right?",
+      calibCenter:"Look at the circle in the centre",calibLeft:"Look at the circle on the left",
+      calibRight:"Look at the circle on the right",calibUp:"Look at the circle at the top",
+      calibDown:"Look at the circle at the bottom",calibDone:"Calibration done. Look at a picture for 2 seconds.",
+      calibFail:"Calibration needs the camera and a visible face. Touch still works."},
+    ar:{sub:"التحكم بالنظر للمريض اللي مش قادر يحرك إيديه",exp:"تجريبي",
+      disclaimer:"تجريبي — مش جهاز طبي ومش بدقة أجهزة تتبع العين الطبية زي Tobii. محتاج إضاءة كويسة والموبايل ثابت قدام المريض. الطاقم لازم يؤكد كل اختيار. مفيش فيديو بيخرج من الجهاز ده.",
+      start:"شغّل التحكم بالعين",stop:"أوقف التحكم بالعين",calibrate:"معايرة",cancel:"إلغاء",
+      hint:"بص على صورة وثبّت نظرك عليها ثانيتين — أو اضغط عليها بإيدك.",
+      loading:"بيحمّل نموذج العين…",looking:"بدوّر على وشك… خلي عينيك على الشاشة.",
+      noFace:"الوش مش باين — إضاءة كويسة، والموبايل ثابت قدام المريض على بعد ٣٠–٦٠ سم.",
+      denied:"الكاميرا مقفولة. اسمح بالكاميرا من إعدادات المتصفح — أو اضغط على الصور.",
+      fail:"التحكم بالعين ما اشتغلش هنا (النموذج محتاج نت أول مرة). اضغط على الصور بدل كده.",
+      more:"المزيد",backTile:"رجوع",confirmQ:"اخترت ده — صح؟",
+      calibCenter:"بص على الدايرة اللي في النص",calibLeft:"بص على الدايرة اللي على الشمال",
+      calibRight:"بص على الدايرة اللي على اليمين",calibUp:"بص على الدايرة اللي فوق",
+      calibDown:"بص على الدايرة اللي تحت",calibDone:"المعايرة خلصت. بص على صورة ثانيتين.",
+      calibFail:"المعايرة محتاجة الكاميرا ووش باين. اللمس شغال برضه."},
+    de:{sub:"Augensteuerung für Patienten, die ihre Hände nicht bewegen können",exp:"Experimentell",
+      disclaimer:"Experimentell — kein Medizinprodukt und nicht so genau wie ein Tobii-Eyetracker. Braucht gutes Licht und ein fest vor dem Patienten positioniertes Handy. Das Personal muss jede Auswahl bestätigen. Kein Video verlässt dieses Gerät.",
+      start:"Augensteuerung starten",stop:"Augensteuerung stoppen",calibrate:"Kalibrieren",cancel:"Abbrechen",
+      hint:"Sehen Sie ein Bild an und halten Sie den Blick 2 Sekunden — oder tippen Sie darauf.",
+      loading:"Augenmodell wird geladen…",looking:"Suche Ihr Gesicht… Augen auf dem Bildschirm lassen.",
+      noFace:"Gesicht nicht sichtbar — gutes Licht, Handy fest vor dem Patienten, ca. 30–60 cm entfernt.",
+      denied:"Kamera blockiert. Kamera in den Browser-Einstellungen erlauben — oder auf die Bilder tippen.",
+      fail:"Augensteuerung konnte hier nicht starten (Modell braucht beim ersten Mal Internet). Tippen Sie stattdessen auf die Bilder.",
+      more:"Mehr",backTile:"Zurück",confirmQ:"Sie haben gewählt — ist das richtig?",
+      calibCenter:"Sehen Sie den Kreis in der Mitte an",calibLeft:"Sehen Sie den Kreis links an",
+      calibRight:"Sehen Sie den Kreis rechts an",calibUp:"Sehen Sie den Kreis oben an",
+      calibDown:"Sehen Sie den Kreis unten an",calibDone:"Kalibrierung fertig. Sehen Sie ein Bild 2 Sekunden an.",
+      calibFail:"Kalibrierung braucht Kamera und sichtbares Gesicht. Tippen geht weiterhin."},
+    fr:{sub:"Contrôle par le regard pour les patients qui ne peuvent pas bouger les mains",exp:"Expérimental",
+      disclaimer:"Expérimental — pas un dispositif médical et pas aussi précis qu'un oculomètre Tobii. Il faut une bonne lumière et le téléphone fixe devant le patient. Le personnel doit confirmer chaque choix. Aucune vidéo ne quitte cet appareil.",
+      start:"Démarrer le contrôle par les yeux",stop:"Arrêter le contrôle par les yeux",calibrate:"Calibrer",cancel:"Annuler",
+      hint:"Regardez une image et gardez le regard 2 secondes — ou touchez-la.",
+      loading:"Chargement du modèle oculaire…",looking:"Recherche de votre visage… gardez les yeux sur l'écran.",
+      noFace:"Visage non vu — bonne lumière, téléphone fixe devant le patient, à environ 30–60 cm.",
+      denied:"Caméra bloquée. Autorisez la caméra dans les réglages du navigateur — ou touchez les images.",
+      fail:"Le contrôle par les yeux n'a pas pu démarrer ici (le modèle a besoin d'Internet la première fois). Touchez les images.",
+      more:"Plus",backTile:"Retour",confirmQ:"Vous avez choisi — c'est correct ?",
+      calibCenter:"Regardez le cercle au centre",calibLeft:"Regardez le cercle à gauche",
+      calibRight:"Regardez le cercle à droite",calibUp:"Regardez le cercle en haut",
+      calibDown:"Regardez le cercle en bas",calibDone:"Calibration terminée. Regardez une image 2 secondes.",
+      calibFail:"La calibration a besoin de la caméra et d'un visage visible. Le tactile fonctionne toujours."},
+    tr:{sub:"Ellerini hareket ettiremeyen hastalar için gözle kontrol",exp:"Deneysel",
+      disclaimer:"Deneysel — tıbbi cihaz değildir ve Tobii göz takip cihazı kadar hassas değildir. İyi ışık ve hastanın önünde sabit telefon gerekir. Personel her seçimi onaylamalıdır. Bu cihazdan hiçbir video çıkmaz.",
+      start:"Göz kontrolünü başlat",stop:"Göz kontrolünü durdur",calibrate:"Kalibre et",cancel:"İptal",
+      hint:"Bir resme bakın ve bakışınızı 2 saniye tutun — ya da dokunun.",
+      loading:"Göz modeli yükleniyor…",looking:"Yüzünüz aranıyor… gözlerinizi ekranda tutun.",
+      noFace:"Yüz görünmüyor — iyi ışık, telefon hastanın önünde sabit, yaklaşık 30–60 cm uzakta.",
+      denied:"Kamera engellenmiş. Tarayıcı ayarlarından kameraya izin verin — ya da resimlere dokunun.",
+      fail:"Göz kontrolü burada başlatılamadı (model ilk seferde internet ister). Bunun yerine resimlere dokunun.",
+      more:"Daha fazla",backTile:"Geri",confirmQ:"Bunu seçtiniz — doğru mu?",
+      calibCenter:"Ortadaki daireye bakın",calibLeft:"Soldaki daireye bakın",
+      calibRight:"Sağdaki daireye bakın",calibUp:"Üstteki daireye bakın",
+      calibDown:"Alttaki daireye bakın",calibDone:"Kalibrasyon bitti. Bir resme 2 saniye bakın.",
+      calibFail:"Kalibrasyon kamera ve görünür yüz ister. Dokunma yine çalışır."},
+    ur:{sub:"ہاتھ نہ ہلا سکنے والے مریضوں کے لیے آنکھ سے کنٹرول",exp:"تجرباتی",
+      disclaimer:"تجرباتی — یہ طبی آلہ نہیں اور Tobii آئی ٹریکر جتنا درست نہیں۔ اچھی روشنی اور مریض کے سامنے فون ثابت چاہیے۔ عملے کو ہر انتخاب کی تصدیق کرنی ہوگی۔ اس آلے سے کوئی ویڈیو باہر نہیں جاتی۔",
+      start:"آنکھ کنٹرول شروع کریں",stop:"آنکھ کنٹرول روکیں",calibrate:"کیلیبریٹ کریں",cancel:"منسوخ کریں",
+      hint:"تصویر کو دیکھیں اور نظر ۲ سیکنڈ ٹھہرائیں — یا اسے دبائیں۔",
+      loading:"آنکھ ماڈل لوڈ ہو رہا ہے…",looking:"آپ کا چہرہ تلاش کیا جا رہا ہے… آنکھیں اسکرین پر رکھیں۔",
+      noFace:"چہرہ نظر نہیں آیا — اچھی روشنی، فون مریض کے سامنے ثابت، تقریباً ۳۰–۶۰ سینٹی میٹر دور۔",
+      denied:"کیمرہ بند ہے۔ براؤزر سیٹنگز میں کیمرے کی اجازت دیں — یا تصویروں کو دبائیں۔",
+      fail:"آنکھ کنٹرول یہاں شروع نہیں ہو سکا (ماڈل کو پہلی بار انٹرنیٹ چاہیے)۔ اس کے بجائے تصویروں کو دبائیں۔",
+      more:"مزید",backTile:"واپس",confirmQ:"آپ نے یہ منتخب کیا — کیا یہ درست ہے؟",
+      calibCenter:"درمیان والے دائرے کو دیکھیں",calibLeft:"بائیں والے دائرے کو دیکھیں",
+      calibRight:"دائیں والے دائرے کو دیکھیں",calibUp:"اوپر والے دائرے کو دیکھیں",
+      calibDown:"نیچے والے دائرے کو دیکھیں",calibDone:"کیلیبریشن مکمل۔ تصویر کو ۲ سیکنڈ دیکھیں۔",
+      calibFail:"کیلیبریشن کے لیے کیمرہ اور نظر آنے والا چہرہ چاہیے۔ چھونا پھر بھی کام کرتا ہے۔"},
+    zh:{sub:"为无法活动双手的患者提供的眼动控制",exp:"实验性",
+      disclaimer:"实验性功能——不是医疗设备，也不如 Tobii 眼动仪准确。需要良好的光线，并将手机固定在患者面前。工作人员必须确认每一次选择。视频不会离开此设备。",
+      start:"启动眼动控制",stop:"停止眼动控制",calibrate:"校准",cancel:"取消",
+      hint:"注视一张图片并保持 2 秒——或直接点按它。",
+      loading:"正在加载眼动模型…",looking:"正在寻找您的面部…请注视屏幕。",
+      noFace:"看不到面部——请保持光线充足，手机固定在患者面前，距离约 30–60 厘米。",
+      denied:"相机已被阻止。请在浏览器设置中允许相机——或点按图片。",
+      fail:"眼动控制无法在此启动（模型首次使用需要网络）。请改为点按图片。",
+      more:"更多",backTile:"返回",confirmQ:"您选择了这个——对吗？",
+      calibCenter:"注视中间的圆圈",calibLeft:"注视左边的圆圈",
+      calibRight:"注视右边的圆圈",calibUp:"注视上方的圆圈",
+      calibDown:"注视下方的圆圈",calibDone:"校准完成。注视一张图片 2 秒。",
+      calibFail:"校准需要相机和可见的面部。触摸仍然可用。"},
+    es:{sub:"Control con la mirada para pacientes que no pueden mover las manos",exp:"Experimental",
+      disclaimer:"Experimental: no es un dispositivo médico ni tan preciso como un seguidor ocular Tobii. Necesita buena luz y el teléfono fijo frente al paciente. El personal debe confirmar cada elección. Ningún vídeo sale de este dispositivo.",
+      start:"Iniciar control con los ojos",stop:"Detener control con los ojos",calibrate:"Calibrar",cancel:"Cancelar",
+      hint:"Mire una imagen y mantenga la mirada 2 segundos, o tóquela.",
+      loading:"Cargando el modelo ocular…",looking:"Buscando su rostro… mantenga los ojos en la pantalla.",
+      noFace:"No se ve el rostro: buena luz, teléfono fijo frente al paciente, a unos 30–60 cm.",
+      denied:"Cámara bloqueada. Permita la cámara en los ajustes del navegador o toque las imágenes.",
+      fail:"El control con los ojos no pudo iniciar aquí (el modelo necesita internet la primera vez). Toque las imágenes.",
+      more:"Más",backTile:"Atrás",confirmQ:"Ha elegido esto, ¿es correcto?",
+      calibCenter:"Mire el círculo del centro",calibLeft:"Mire el círculo de la izquierda",
+      calibRight:"Mire el círculo de la derecha",calibUp:"Mire el círculo de arriba",
+      calibDown:"Mire el círculo de abajo",calibDone:"Calibración terminada. Mire una imagen 2 segundos.",
+      calibFail:"La calibración necesita la cámara y un rostro visible. El tacto sigue funcionando."},
+    hi:{sub:"हाथ न हिला सकने वाले मरीज़ों के लिए आँख से नियंत्रण",exp:"प्रायोगिक",
+      disclaimer:"प्रायोगिक — यह चिकित्सा उपकरण नहीं है और Tobii आई ट्रैकर जितना सटीक नहीं है। अच्छी रोशनी और मरीज़ के सामने स्थिर फ़ोन चाहिए। स्टाफ़ को हर चुनाव की पुष्टि करनी होगी। इस डिवाइस से कोई वीडियो बाहर नहीं जाता।",
+      start:"आँख नियंत्रण शुरू करें",stop:"आँख नियंत्रण रोकें",calibrate:"कैलिब्रेट करें",cancel:"रद्द करें",
+      hint:"तस्वीर देखें और नज़र 2 सेकंड टिकाएँ — या उसे दबाएँ।",
+      loading:"आँख मॉडल लोड हो रहा है…",looking:"आपका चेहरा खोजा जा रहा है… आँखें स्क्रीन पर रखें।",
+      noFace:"चेहरा नहीं दिखा — अच्छी रोशनी, फ़ोन मरीज़ के सामने स्थिर, लगभग 30–60 सेमी दूर।",
+      denied:"कैमरा बंद है। ब्राउज़र सेटिंग्स में कैमरे की अनुमति दें — या तस्वीरें दबाएँ।",
+      fail:"आँख नियंत्रण यहाँ शुरू नहीं हो सका (मॉडल को पहली बार इंटरनेट चाहिए)। इसके बजाय तस्वीरें दबाएँ।",
+      more:"और",backTile:"वापस",confirmQ:"आपने यह चुना — क्या यह सही है?",
+      calibCenter:"बीच वाले गोले को देखें",calibLeft:"बाईं ओर के गोले को देखें",
+      calibRight:"दाईं ओर के गोले को देखें",calibUp:"ऊपर वाले गोले को देखें",
+      calibDown:"नीचे वाले गोले को देखें",calibDone:"कैलिब्रेशन पूरा। तस्वीर को 2 सेकंड देखें।",
+      calibFail:"कैलिब्रेशन के लिए कैमरा और दिखता चेहरा चाहिए। छूना फिर भी काम करता है।"},
+    ru:{sub:"Управление взглядом для пациентов, которые не могут двигать руками",exp:"Экспериментально",
+      disclaimer:"Экспериментально: это не медицинское устройство и не так точно, как айтрекер Tobii. Нужны хорошее освещение и телефон, закреплённый перед пациентом. Персонал должен подтверждать каждый выбор. Видео не покидает это устройство.",
+      start:"Включить управление взглядом",stop:"Выключить управление взглядом",calibrate:"Калибровка",cancel:"Отмена",
+      hint:"Смотрите на картинку и удерживайте взгляд 2 секунды — или нажмите её.",
+      loading:"Загрузка модели глаз…",looking:"Ищем ваше лицо… держите глаза на экране.",
+      noFace:"Лицо не видно — хорошее освещение, телефон закреплён перед пациентом, примерно 30–60 см.",
+      denied:"Камера заблокирована. Разрешите камеру в настройках браузера — или нажимайте картинки.",
+      fail:"Управление взглядом здесь не запустилось (модели в первый раз нужен интернет). Нажимайте картинки.",
+      more:"Ещё",backTile:"Назад",confirmQ:"Вы выбрали это — верно?",
+      calibCenter:"Смотрите на круг в центре",calibLeft:"Смотрите на круг слева",
+      calibRight:"Смотрите на круг справа",calibUp:"Смотрите на круг сверху",
+      calibDown:"Смотрите на круг снизу",calibDone:"Калибровка готова. Смотрите на картинку 2 секунды.",
+      calibFail:"Для калибровки нужны камера и видимое лицо. Касания по-прежнему работают."},
+    ne:{sub:"हात चलाउन नसक्ने बिरामीका लागि आँखाबाट नियन्त्रण",exp:"प्रयोगात्मक",
+      disclaimer:"प्रयोगात्मक — यो चिकित्सा उपकरण होइन र Tobii आई ट्र्याकरजत्तिकै सही छैन। राम्रो उज्यालो र बिरामीको अगाडि स्थिर फोन चाहिन्छ। कर्मचारीले हरेक छनोट पुष्टि गर्नुपर्छ। यस उपकरणबाट कुनै भिडियो बाहिर जाँदैन।",
+      start:"आँखा नियन्त्रण सुरु गर्नुहोस्",stop:"आँखा नियन्त्रण रोक्नुहोस्",calibrate:"क्यालिब्रेट गर्नुहोस्",cancel:"रद्द गर्नुहोस्",
+      hint:"तस्वीर हेर्नुहोस् र नजर २ सेकेन्ड टिकाउनुहोस् — वा थिच्नुहोस्।",
+      loading:"आँखा मोडेल लोड हुँदैछ…",looking:"तपाईंको अनुहार खोजिँदैछ… आँखा स्क्रिनमा राख्नुहोस्।",
+      noFace:"अनुहार देखिएन — राम्रो उज्यालो, फोन बिरामीको अगाडि स्थिर, करिब ३०–६० सेन्टिमिटर टाढा।",
+      denied:"क्यामेरा बन्द छ। ब्राउजर सेटिङमा क्यामेरा अनुमति दिनुहोस् — वा तस्वीर थिच्नुहोस्।",
+      fail:"आँखा नियन्त्रण यहाँ सुरु हुन सकेन (मोडेललाई पहिलो पटक इन्टरनेट चाहिन्छ)। त्यसको सट्टा तस्वीर थिच्नुहोस्।",
+      more:"थप",backTile:"पछाडि",confirmQ:"तपाईंले यो छान्नुभयो — ठीक छ?",
+      calibCenter:"बीचको गोला हेर्नुहोस्",calibLeft:"बायाँको गोला हेर्नुहोस्",
+      calibRight:"दायाँको गोला हेर्नुहोस्",calibUp:"माथिको गोला हेर्नुहोस्",
+      calibDown:"तलको गोला हेर्नुहोस्",calibDone:"क्यालिब्रेसन सकियो। तस्वीर २ सेकेन्ड हेर्नुहोस्।",
+      calibFail:"क्यालिब्रेसनका लागि क्यामेरा र देखिने अनुहार चाहिन्छ। छुने काम अझै गर्छ।"},
+    fil:{sub:"Kontrol gamit ang mata para sa pasyenteng hindi maigalaw ang kamay",exp:"Eksperimental",
+      disclaimer:"Eksperimental — hindi ito medical device at hindi kasing-tumpak ng Tobii eye tracker. Kailangan ng magandang ilaw at teleponong nakapirmi sa harap ng pasyente. Dapat kumpirmahin ng staff ang bawat pili. Walang video na lalabas sa device na ito.",
+      start:"Simulan ang kontrol sa mata",stop:"Ihinto ang kontrol sa mata",calibrate:"I-calibrate",cancel:"Kanselahin",
+      hint:"Tumingin sa larawan at panatilihin ang tingin nang 2 segundo — o pindutin ito.",
+      loading:"Nilo-load ang modelo ng mata…",looking:"Hinahanap ang mukha mo… panatilihing nakatingin sa screen.",
+      noFace:"Hindi nakikita ang mukha — magandang ilaw, teleponong nakapirmi sa harap ng pasyente, mga 30–60 cm ang layo.",
+      denied:"Naka-block ang camera. Payagan ang camera sa settings ng browser — o pindutin ang mga larawan.",
+      fail:"Hindi masimulan dito ang kontrol sa mata (kailangan ng internet ng modelo sa unang beses). Pindutin na lang ang mga larawan.",
+      more:"Higit pa",backTile:"Bumalik",confirmQ:"Ito ang pinili mo — tama ba?",
+      calibCenter:"Tumingin sa bilog sa gitna",calibLeft:"Tumingin sa bilog sa kaliwa",
+      calibRight:"Tumingin sa bilog sa kanan",calibUp:"Tumingin sa bilog sa itaas",
+      calibDown:"Tumingin sa bilog sa ibaba",calibDone:"Tapos na ang calibration. Tumingin sa larawan nang 2 segundo.",
+      calibFail:"Kailangan ng calibration ang camera at nakikitang mukha. Gumagana pa rin ang paghawak."},
+    pt:{sub:"Controlo pelo olhar para doentes que não conseguem mover as mãos",exp:"Experimental",
+      disclaimer:"Experimental — não é um dispositivo médico nem tão preciso como um eye tracker Tobii. Precisa de boa luz e do telemóvel fixo em frente ao doente. A equipa deve confirmar cada escolha. Nenhum vídeo sai deste dispositivo.",
+      start:"Iniciar controlo pelo olhar",stop:"Parar controlo pelo olhar",calibrate:"Calibrar",cancel:"Cancelar",
+      hint:"Olhe para uma imagem e mantenha o olhar 2 segundos — ou toque nela.",
+      loading:"A carregar o modelo ocular…",looking:"À procura do seu rosto… mantenha os olhos no ecrã.",
+      noFace:"Rosto não visível — boa luz, telemóvel fixo em frente ao doente, a cerca de 30–60 cm.",
+      denied:"Câmara bloqueada. Permita a câmara nas definições do navegador — ou toque nas imagens.",
+      fail:"O controlo pelo olhar não pôde iniciar aqui (o modelo precisa de internet na primeira vez). Toque nas imagens.",
+      more:"Mais",backTile:"Voltar",confirmQ:"Escolheu isto — está correto?",
+      calibCenter:"Olhe para o círculo no centro",calibLeft:"Olhe para o círculo à esquerda",
+      calibRight:"Olhe para o círculo à direita",calibUp:"Olhe para o círculo em cima",
+      calibDown:"Olhe para o círculo em baixo",calibDone:"Calibração terminada. Olhe para uma imagem durante 2 segundos.",
+      calibFail:"A calibração precisa da câmara e de um rosto visível. O toque continua a funcionar."}
+  };
+  function eye(){ return EYE[langA.code] || EYE.en; }
+  var EYE_PAGES = [
+    ["breathing","pain","water","toilet","nurse","more"],
+    ["doctor","family","yes","no","medicine","backTile"]
+  ];
+  var eyePage = 0, eyePending = null, eyeCooldownUntil = 0;
+  var eyeRunning = false, eyeStarting = false, eyeStream = null, eyeMesh = null;
+  var eyeRAF = 0, eyeBusy = false, eyeFaceAt = 0;
+  var gaze = null, gazeSmooth = null;
+  var dwellEl = null, dwellSince = 0;
+  var eyeCalib = null; /* {step, samples:[], since, values:{}} while calibrating */
+  var eyeCal = null;   /* {cx,left,right,cy,up,down} raw iris ratios */
+  var DWELL_MS = 2000;
+
+  function setEyeStatus(text, cls){
+    var el = $("eyeStatus");
+    el.textContent = text || "";
+    el.className = cls || "";
+  }
+  function renderEyeText(){
+    var e = eye(), m = med();
+    $("eyeExp").textContent = e.exp;
+    $("eyeSubtitle").textContent = e.sub;
+    $("eyeSpeakInLabel").textContent = m.speakIn;
+    [["eyeSpeakA", langA, "a"], ["eyeSpeakB", langB, "b"]].forEach(function(row){
+      var btn = $(row[0]);
+      btn.textContent = row[1].flag + " " + row[1].label;
+      btn.className = speakSide === row[2] ? (row[2] === "a" ? "sel-a" : "sel-b") : "";
+      btn.setAttribute("aria-pressed", speakSide === row[2] ? "true" : "false");
+    });
+    $("eyeDisclaimer").textContent = e.disclaimer;
+    var sb = $("eyeStartBtn");
+    sb.textContent = eyeRunning ? e.stop : e.start;
+    sb.classList.toggle("on", eyeRunning);
+    $("eyeCalibBtn").textContent = e.calibrate;
+    $("eyeCalibCancel").textContent = e.cancel;
+    $("eyeYesText").textContent = m.icu.yes[0];
+    $("eyeNoText").textContent = m.icu.no[0];
+    if (!eyeRunning && !eyeStarting) setEyeStatus(e.hint, "");
+    buildEyeGrid();
+    if (eyePending) showEyeConfirm(eyePending, true);
+  }
+  function buildEyeGrid(){
+    var grid = $("eyeGrid");
+    grid.innerHTML = "";
+    EYE_PAGES[eyePage].forEach(function(id){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-eye", id);
+      var ring = '<span class="dwell-ring" aria-hidden="true"></span>';
+      if (id === "more" || id === "backTile"){
+        btn.className = "eye-tile nav";
+        var arrow = id === "more"
+          ? '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'
+          : '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>';
+        btn.innerHTML = ring + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + '</svg><span class="eye-label"></span>';
+        btn.querySelector(".eye-label").textContent = eye()[id];
+      } else {
+        btn.className = "eye-tile" + (id === "breathing" ? " danger" : "");
+        btn.innerHTML = ring + tilePhoto(ICU_PHOTOS[id]) + '<span class="eye-label"></span>';
+        btn.querySelector(".eye-label").textContent = med().icu[id][0];
+      }
+      btn.setAttribute("aria-label", btn.querySelector(".eye-label").textContent);
+      btn.addEventListener("click", function(){ eyeChoose(id, true); });
+      grid.appendChild(btn);
+    });
+    dwellEl = null;
+  }
+  function eyeChoose(id, touch){
+    if (!touch && Date.now() < eyeCooldownUntil) return;
+    if (id === "more"){ eyePage = 1; buildEyeGrid(); eyeCooldownUntil = Date.now() + 700; return; }
+    if (id === "backTile"){ eyePage = 0; buildEyeGrid(); eyeCooldownUntil = Date.now() + 700; return; }
+    showEyeConfirm(id, false);
+  }
+  function showEyeConfirm(id, keep){
+    eyePending = id;
+    var target = speakLangObj();
+    $("eyeGrid").hidden = true;
+    $("eyeSent").hidden = true;
+    $("eyeConfirm").hidden = false;
+    $("eyeConfirmQ").textContent = eye().confirmQ + " " + med().icu[id][0];
+    var say = $("eyeConfirmSay");
+    say.textContent = medOf(target).icu[id][1];
+    say.lang = target.code;
+    if (!keep){
+      eyeCooldownUntil = Date.now() + 900;
+      vibrate(70);
+      speak(med().icu[id][0], langA, function(){});
+    }
+  }
+  function eyeConfirmAnswer(yes, touch){
+    if (!eyePending || (!touch && Date.now() < eyeCooldownUntil)) return;
+    var id = eyePending;
+    eyePending = null;
+    $("eyeConfirm").hidden = true;
+    eyeCooldownUntil = Date.now() + 1600;
+    if (!yes){
+      eyePage = 0;
+      $("eyeGrid").hidden = false;
+      buildEyeGrid();
+      setEyeStatus(eye().hint, "");
+      return;
+    }
+    var target = speakLangObj();
+    var say = medOf(target).icu[id][1];
+    eyePage = 0;
+    $("eyeGrid").hidden = false;
+    buildEyeGrid();
+    var sent = $("eyeSent");
+    sent.textContent = med().icu[id][0] + " — " + say;
+    sent.hidden = false;
+    if (id === "breathing"){
+      alarm();
+      setTimeout(function(){ speak(say, target, function(){}); }, 1150);
+    } else {
+      vibrate([160, 80, 160]);
+      try{
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC){
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.value = 1046;
+          g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + 0.5);
+        }
+      }catch(err){}
+      speak(say, target, function(){});
+    }
+    setTimeout(function(){ sent.hidden = true; }, 6000);
+  }
+  /* --- camera + FaceMesh --- */
+  function loadFaceMeshLib(){
+    return new Promise(function(resolve, reject){
+      if (window.FaceMesh) { resolve(); return; }
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js";
+      s.onload = function(){ window.FaceMesh ? resolve() : reject(new Error("no FaceMesh")); };
+      s.onerror = function(){ reject(new Error("load failed")); };
+      document.head.appendChild(s);
+    });
+  }
+  function stopEyeCam(){
+    eyeRunning = false;
+    if (eyeRAF) cancelAnimationFrame(eyeRAF);
+    eyeRAF = 0;
+    if (eyeStream){
+      eyeStream.getTracks().forEach(function(t){ t.stop(); });
+      eyeStream = null;
+    }
+    var v = $("eyeVideo");
+    if (v) v.srcObject = null;
+    if (eyeMesh && eyeMesh.close){ try{ eyeMesh.close(); }catch(e){} }
+    eyeMesh = null;
+    gaze = null; gazeSmooth = null; dwellEl = null;
+    eyeCalib = null;
+    $("eyeCalib").hidden = true;
+    $("gazeDot").style.display = "none";
+    $("eyeStage").hidden = true;
+    document.querySelectorAll("#eyeScreen .gazing").forEach(function(el){ el.classList.remove("gazing"); });
+    renderEyeText();
+  }
+  function startEyeCam(){
+    if (eyeRunning || eyeStarting) return Promise.resolve(false);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setEyeStatus(eye().fail, "err");
+      return Promise.resolve(false);
+    }
+    eyeStarting = true;
+    $("eyeStartBtn").disabled = true;
+    setEyeStatus(eye().loading, "");
+    return loadFaceMeshLib().then(function(){
+      return navigator.mediaDevices.getUserMedia({
+        video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false
+      });
+    }).then(function(stream){
+      eyeStream = stream;
+      var v = $("eyeVideo");
+      v.srcObject = stream;
+      return v.play();
+    }).then(function(){
+      eyeMesh = new window.FaceMesh({
+        locateFile:function(file){
+          return "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/" + file;
+        }
+      });
+      eyeMesh.setOptions({maxNumFaces:1, refineLandmarks:true,
+        minDetectionConfidence:0.5, minTrackingConfidence:0.5});
+      eyeMesh.onResults(onFaceResults);
+      eyeRunning = true;
+      eyeStarting = false;
+      eyeFaceAt = Date.now();
+      $("eyeStartBtn").disabled = false;
+      $("eyeStage").hidden = false;
+      setEyeStatus(eye().looking, "");
+      renderEyeText();
+      eyeLoop();
+      return true;
+    }).catch(function(err){
+      eyeStarting = false;
+      $("eyeStartBtn").disabled = false;
+      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+      var msg = denied ? eye().denied : eye().fail;
+      stopEyeCam();
+      setEyeStatus(msg, "err");
+      return false;
+    });
+  }
+  function eyeLoop(){
+    if (!eyeRunning) return;
+    var v = $("eyeVideo");
+    if (v.readyState >= 2 && !eyeBusy && eyeMesh){
+      eyeBusy = true;
+      eyeMesh.send({image:v}).then(function(){ eyeBusy = false; },
+        function(){ eyeBusy = false; });
+    }
+    eyeRAF = requestAnimationFrame(eyeLoop);
+  }
+  /* Raw iris ratios: x/y of the iris centre inside each eye opening,
+     averaged over both eyes. Head turn (nose offset) is blended in a
+     little, since patients often turn the whole head. */
+  function rawGaze(lm){
+    function eyeRatio(c1, c2, top, bottom, iris){
+      var w = lm[c2].x - lm[c1].x, h = lm[bottom].y - lm[top].y;
+      if (!w || !h) return null;
+      return {x:(lm[iris].x - lm[c1].x) / w, y:(lm[iris].y - lm[top].y) / h};
+    }
+    var a = eyeRatio(33, 133, 159, 145, 468);
+    var b = eyeRatio(362, 263, 386, 374, 473);
+    if (!a || !b) return null;
+    var eyeDist = Math.abs(lm[263].x - lm[33].x) || 0.001;
+    var headYaw = (lm[1].x - (lm[33].x + lm[263].x) / 2) / eyeDist;
+    var headPitch = (lm[1].y - (lm[159].y + lm[386].y) / 2) / eyeDist;
+    return {x:(a.x + b.x) / 2 + headYaw * 0.35,
+            y:(a.y + b.y) / 2 + headPitch * 0.12};
+  }
+  /* Map raw ratios to a point on the screen. With calibration, the
+     captured left/right/up/down values define the edges; without it, a
+     mirrored default (front camera) around the centre is used. */
+  function gazePoint(raw){
+    var nx, ny;
+    if (eyeCal && Math.abs(eyeCal.right - eyeCal.left) > 0.04){
+      nx = (raw.x - eyeCal.left) / (eyeCal.right - eyeCal.left);
+    } else {
+      nx = 0.5 - (raw.x - 0.5) * 2.4;
+    }
+    if (eyeCal && Math.abs(eyeCal.down - eyeCal.up) > 0.04){
+      ny = (raw.y - eyeCal.up) / (eyeCal.down - eyeCal.up);
+    } else {
+      ny = 0.5 + (raw.y - 0.5) * 2.2;
+    }
+    nx = Math.max(0, Math.min(1, nx));
+    ny = Math.max(0, Math.min(1, ny));
+    return {x:nx * window.innerWidth, y:ny * window.innerHeight};
+  }
+  function dwellTarget(pt){
+    var els = document.querySelectorAll("#eyeScreen [data-eye]");
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      if (el.offsetParent === null) continue;
+      var r = el.getBoundingClientRect();
+      if (pt.x >= r.left && pt.x <= r.right && pt.y >= r.top && pt.y <= r.bottom) return el;
+    }
+    return null;
+  }
+  function setRing(el, frac){
+    var ring = el.querySelector(".dwell-ring");
+    if (ring) ring.style.background =
+      "conic-gradient(#19d3c5 " + Math.round(frac * 360) + "deg, rgba(255,255,255,.18) 0deg)";
+  }
+  function onFaceResults(results){
+    if (!eyeRunning) return;
+    var lm = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
+    var now = Date.now();
+    if (!lm || lm.length < 478){
+      if (now - eyeFaceAt > 1200 && currentScreen === "eye" && !eyeCalib)
+        setEyeStatus(eye().noFace, "err");
+      $("gazeDot").style.display = "none";
+      if (dwellEl){ dwellEl.classList.remove("gazing"); dwellEl = null; }
+      return;
+    }
+    eyeFaceAt = now;
+    var raw = rawGaze(lm);
+    if (!raw) return;
+    if (eyeCalib){ calibSample(raw, now); return; }
+    if (currentScreen !== "eye") return;
+    setEyeStatus(eye().hint, "ok");
+    var pt = gazePoint(raw);
+    if (!gazeSmooth) gazeSmooth = pt;
+    gazeSmooth = {x:gazeSmooth.x + (pt.x - gazeSmooth.x) * 0.35,
+                  y:gazeSmooth.y + (pt.y - gazeSmooth.y) * 0.35};
+    var dot = $("gazeDot");
+    dot.style.display = "block";
+    dot.style.left = gazeSmooth.x + "px";
+    dot.style.top = gazeSmooth.y + "px";
+    if (now < eyeCooldownUntil){
+      if (dwellEl){ dwellEl.classList.remove("gazing"); dwellEl = null; }
+      return;
+    }
+    var el = dwellTarget(gazeSmooth);
+    if (el !== dwellEl){
+      if (dwellEl) dwellEl.classList.remove("gazing");
+      dwellEl = el;
+      dwellSince = now;
+      if (dwellEl){ dwellEl.classList.add("gazing"); setRing(dwellEl, 0); }
+      return;
+    }
+    if (!dwellEl) return;
+    var frac = (now - dwellSince) / DWELL_MS;
+    setRing(dwellEl, Math.min(1, frac));
+    if (frac >= 1){
+      var id = dwellEl.getAttribute("data-eye");
+      dwellEl.classList.remove("gazing");
+      dwellEl = null;
+      if (eyePending) eyeConfirmAnswer(id === "yes");
+      else eyeChoose(id);
+    }
+  }
+  /* --- calibration: centre, left, right, up, down --- */
+  var CALIB_STEPS = [
+    {key:"center", text:"calibCenter", x:50, y:50},
+    {key:"left",   text:"calibLeft",   x:8,  y:50},
+    {key:"right",  text:"calibRight",  x:92, y:50},
+    {key:"up",     text:"calibUp",     x:50, y:10},
+    {key:"down",   text:"calibDown",   x:50, y:90}
+  ];
+  function startEyeCalib(){
+    var begin = function(){
+      if (!eyeRunning){ setEyeStatus(eye().calibFail, "err"); return; }
+      eyeCalib = {step:0, samples:[], since:Date.now(), values:{}};
+      $("eyeCalib").hidden = false;
+      showCalibStep();
+    };
+    if (eyeRunning) begin();
+    else startEyeCam().then(function(ok){ if (ok) begin(); });
+  }
+  function showCalibStep(){
+    var s = CALIB_STEPS[eyeCalib.step];
+    $("eyeCalibText").textContent = eye()[s.text];
+    $("eyeCalibStep").textContent = (eyeCalib.step + 1) + " / " + CALIB_STEPS.length;
+    var t = $("eyeCalibTarget");
+    t.style.left = s.x + "%";
+    t.style.top = s.y + "%";
+    eyeCalib.samples = [];
+    eyeCalib.since = Date.now();
+  }
+  function calibSample(raw, now){
+    /* skip the first moments while the eyes move to the target */
+    if (now - eyeCalib.since < 650) return;
+    eyeCalib.samples.push(raw);
+    if (eyeCalib.samples.length < 14) return;
+    var sx = 0, sy = 0;
+    eyeCalib.samples.forEach(function(p){ sx += p.x; sy += p.y; });
+    var n = eyeCalib.samples.length;
+    eyeCalib.values[CALIB_STEPS[eyeCalib.step].key] = {x:sx / n, y:sy / n};
+    vibrate(60);
+    eyeCalib.step++;
+    if (eyeCalib.step < CALIB_STEPS.length){ showCalibStep(); return; }
+    var v = eyeCalib.values;
+    eyeCal = {cx:v.center.x, left:v.left.x, right:v.right.x,
+              cy:v.center.y, up:v.up.y, down:v.down.y};
+    eyeCalib = null;
+    $("eyeCalib").hidden = true;
+    gazeSmooth = null;
+    eyeCooldownUntil = Date.now() + 800;
+    setEyeStatus(eye().calibDone, "ok");
+  }
+  $("eyeStartBtn").addEventListener("click", function(){
+    if (eyeRunning) stopEyeCam(); else startEyeCam();
+  });
+  $("eyeCalibBtn").addEventListener("click", startEyeCalib);
+  $("eyeCalibCancel").addEventListener("click", function(){
+    eyeCalib = null;
+    $("eyeCalib").hidden = true;
+  });
+  $("eyeYesBtn").addEventListener("click", function(){ eyeConfirmAnswer(true, true); });
+  $("eyeNoBtn").addEventListener("click", function(){ eyeConfirmAnswer(false, true); });
+  $("eyeSpeakA").addEventListener("click", function(){ speakSide = "a"; renderMedical(); });
+  $("eyeSpeakB").addEventListener("click", function(){ speakSide = "b"; renderMedical(); });
+
   /* Clinical check for Live / camera translations */
   var lastClinical = null;
   function clinicalScan(orig, trans, toLang, confidence, onConfirm, onReject){
@@ -4051,11 +4767,13 @@
         '<span class="mtext"><h2></h2>' + (mod.sub ? "<p></p>" : "") + '</span>' +
         '<span class="micon">' + icon(mod.icon) + "</span>";
       b.querySelector("h2").textContent = mod.homeName || mod.name;
-      if (mod.sub) b.querySelector("p").textContent = m[mod.sub];
-      b.setAttribute("aria-label", mod.sub ? (mod.name + " — " + m[mod.sub]) : mod.name);
+      var subText = mod.id === "eye" ? eye().sub : (mod.sub ? m[mod.sub] : "");
+      if (mod.sub) b.querySelector("p").textContent = subText;
+      b.setAttribute("aria-label", mod.sub ? (mod.name + " — " + subText) : mod.name);
       b.addEventListener("click", function(){
         if (mod.id === "live") showScreen("live");
         else if (mod.id === "icu") showScreen("icu");
+        else if (mod.id === "eye") showScreen("eye");
         else if (mod.id === "family") showScreen("family");
         else openBoard(mod.id);
       });
@@ -4076,6 +4794,7 @@
     $("icuNote").textContent = m.icuNote;
     buildIcu();
     buildBoard();
+    renderEyeText();
     /* Clinical check labels */
     if ($("clinicalCheck").hidden){
       $("clinicalTitle").textContent = m.clinicalT;
