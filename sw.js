@@ -1,8 +1,8 @@
 /* No Worry Bridge — offline shell cache. Bump VERSION on each upload. */
-var VERSION = "no-worry-bridge-v12";
+var VERSION = "no-worry-bridge-v14";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
-  "./assets/no-worry-bridge.jpg", "./assets/app-icon.png"];
+  "./assets/no-worry-bridge.jpg", "./assets/app-icon.png", "./assets/app-icon-512.png"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){ return c.addAll(CORE); })
     .then(function(){ return self.skipWaiting(); }));
