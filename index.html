@@ -394,6 +394,40 @@
   .module .micon svg{width:25px; height:25px}
   .module.icu{border-color:var(--b); background:#0c2231}
   .module.icu .micon{background:var(--b-soft); color:var(--b)}
+  /* Home fills one page: hero + all five boxes + safety, no scrolling.
+     The boxes stretch to take every bit of the available height. */
+  #homeScreen{overflow:hidden; gap:8px; padding-bottom:2px}
+  .hero{width:100%; flex:0 1 29dvh; min-height:108px;
+    background:linear-gradient(135deg,#07294f,#04182f)}
+  .hero img{height:100%; aspect-ratio:auto; object-fit:contain; object-position:center}
+  #homeScreen .safety{width:100%; padding:8px 12px}
+  #homeScreen .safety p{font-size:12px; line-height:1.45}
+  #moduleList{width:100%; flex:1 1 auto; min-height:0; grid-template-rows:1fr 1fr .58fr}
+  .module{min-height:0; height:100%; justify-content:center; gap:5px; padding:10px 13px}
+  .module.family{min-height:0}
+  .module .micon{width:38px; height:38px}
+  .module p{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  @media (max-width:600px){
+    .hero{flex-basis:24dvh}
+    #homeScreen .safety{padding:8px 11px}
+    #homeScreen .safety p{font-size:11.5px; line-height:1.4}
+    .module{gap:3px; padding:9px 12px}
+    .module .micon{width:32px; height:32px; border-radius:10px}
+    .module .micon svg{width:19px; height:19px}
+    .module h2{font-size:16.5px}
+    .module p{font-size:11.5px; line-height:1.4}
+    .module.family h2{font-size:20px}
+  }
+  @media (max-height:700px){
+    .hero{flex-basis:20dvh; min-height:86px}
+    #homeScreen .safety{padding:7px 11px}
+    #homeScreen .safety p{font-size:11px; line-height:1.35}
+    .module{gap:3px; padding:8px 11px}
+    .module .micon{width:32px; height:32px; border-radius:10px}
+    .module .micon svg{width:19px; height:19px}
+    .module h2{font-size:16px}
+    .module.family h2{font-size:19px}
+  }
   .screen-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none}
   .screen-head h2{margin:0; font-size:20px; font-weight:900; line-height:1.3}
   .screen-head h2 .num{color:var(--a); direction:ltr}
@@ -601,7 +635,7 @@
     .module p{font-size:11.5px}
     .module h2{font-size:15.5px}
     .module.family h2{font-size:19px}
-    .hero,#moduleList,#homeScreen .safety{width:80%}
+    .hero,#moduleList,#homeScreen .safety{width:100%}
     .icu-tile{min-height:108px; font-size:17px}
     .board-tile{font-size:15px; min-height:88px}
     #tagline{display:none}
@@ -1603,6 +1637,7 @@
       langB = lang;
     }
     render();
+    primeSpeech(); /* load the newly selected language's voice right away */
   }
   window.addEventListener("resize", fitSublabels);
 
@@ -1651,47 +1686,113 @@
     return viaMyMemory().catch(viaFallback);
   }
 
-  /* ---------- النطق — الميكروفون مقفول طول ما بينطق ---------- */
+  /* ---------- النطق — دايمًا بنفس اللغة المختارة للنص ----------
+     Every spoken text uses the language selected for that text: the target
+     language for a translation, the "Speak in" language in ICU Bridge, the
+     family language in FamilyBridge Listen, the other person's language on
+     the Visual/Sign boards. utterance.lang is always that language's BCP-47
+     tag and the voice is matched to it — never the device/English default
+     voice when another language is selected. */
+  var speakSeq = 0;
+  var voiceCache = [];
+  function normTag(tag){
+    return (tag || "").replace(/_/g, "-").toLowerCase();
+  }
+  /* Primary-subtag aliases some devices report instead of the BCP-47 tag */
+  var VOICE_ALIASES = {fil:["fil", "tl"], tl:["tl", "fil"], zh:["zh", "cmn"]};
+  function refreshVoices(){
+    if (!("speechSynthesis" in window)) return voiceCache;
+    try{
+      var v = window.speechSynthesis.getVoices() || [];
+      if (v.length) voiceCache = v;
+    }catch(e){}
+    return voiceCache;
+  }
+  function pickVoice(lang){
+    var want = normTag(lang.speech);
+    var primaries = VOICE_ALIASES[lang.code] || [lang.code];
+    var best = null, bestScore = 0;
+    refreshVoices().forEach(function(voice){
+      var vl = normTag(voice.lang);
+      if (!vl) return;
+      var primary = vl.split("-")[0];
+      var score = 0;
+      if (vl === want) score = 100;                       /* exact BCP-47 */
+      else if (primaries.indexOf(primary) >= 0) score = 60; /* same language, other region/alias */
+      else return;                                          /* never another language */
+      if (voice.default) score += 4;
+      if (voice.localService) score += 2;
+      if (/natural|neural|premium|enhanced|google/i.test(voice.name || "")) score += 3;
+      if (score > bestScore){ bestScore = score; best = voice; }
+    });
+    return best;
+  }
+  function cancelSpeech(){
+    speakSeq++; /* a speak() still waiting for voices must not start after this */
+    if ("speechSynthesis" in window){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+    }
+  }
   function speak(text, lang, done, rate){
+    done = done || function(){};
     var finished = false;
+    var resumeTimer = null;
     function finish(){
       if (finished) return;
       finished = true;
-      clearInterval(resumeTimer);
+      if (resumeTimer) clearInterval(resumeTimer);
       done();
     }
-    if (!("speechSynthesis" in window)){
+    if (!("speechSynthesis" in window) || !text || !lang){
       later(finish, 900);
       return;
     }
-    var resumeTimer = setInterval(function(){
+    var mySeq = ++speakSeq;
+    resumeTimer = setInterval(function(){
       try{ window.speechSynthesis.resume(); }catch(e){}
     }, 4000);
-    try{
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = lang.speech;
-      u.rate = rate || 0.95;
-      var voices = window.speechSynthesis.getVoices() || [];
-      var exact = null, prefix = null;
-      for (var i = 0; i < voices.length; i++){
-        var vl = (voices[i].lang || "").replace("_", "-").toLowerCase();
-        if (vl === lang.speech.toLowerCase()) exact = voices[i];
-        else if (!prefix && vl.indexOf(lang.code) === 0) prefix = voices[i];
+    function utter(){
+      if (mySeq !== speakSeq){ /* cancelled while waiting for the voice list */
+        if (resumeTimer) clearInterval(resumeTimer);
+        return;
       }
-      if (exact || prefix) u.voice = exact || prefix;
-      u.onend = finish;
-      u.onerror = finish;
-      window.speechSynthesis.speak(u);
-      /* لو حدث النهاية ما وصلش (بيحصل في بعض المتصفحات) نكمل بعد وقت تقديري */
-      later(finish, Math.min(30000, 1800 + text.length * 110));
-    }catch(e){
-      finish();
+      try{
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = lang.speech;             /* the selected language, always */
+        u.rate = rate || 0.95;
+        var voice = pickVoice(lang);      /* a voice of that same language */
+        if (voice) u.voice = voice;
+        u.onend = finish;
+        u.onerror = finish;
+        window.speechSynthesis.speak(u);
+        /* لو حدث النهاية ما وصلش (بيحصل في بعض المتصفحات) نكمل بعد وقت تقديري */
+        later(finish, Math.min(30000, 1800 + text.length * 110));
+      }catch(e){
+        finish();
+      }
+    }
+    /* On first use the voice list is often still empty; speaking then would
+       fall back to the device default voice. Wait briefly for the list so a
+       voice in the selected language can be assigned. */
+    if (refreshVoices().length){
+      utter();
+    } else {
+      var waited = 0;
+      (function waitVoices(){
+        if (mySeq !== speakSeq){
+          if (resumeTimer) clearInterval(resumeTimer);
+          return;
+        }
+        if (refreshVoices().length || waited >= 900){ utter(); return; }
+        waited += 120;
+        setTimeout(waitVoices, 120);
+      })();
     }
   }
   if ("speechSynthesis" in window){
-    window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = function(){ window.speechSynthesis.getVoices(); };
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
 
   /* ---------- الاستماع المستمر ---------- */
@@ -1961,15 +2062,20 @@
     }
   }
 
-  /* تجهيز النطق من ضغطة المستخدم نفسها عشان المتصفح يسمح بيه بعدين */
+  /* تجهيز النطق من ضغطة المستخدم نفسها عشان المتصفح يسمح بيه بعدين —
+     وبلغة الواجهة المختارة نفسها، عشان محرك النطق يجهّز صوتها من بدري */
   function primeSpeech(){
-    if ("speechSynthesis" in window){
-      try{
-        var prime = new SpeechSynthesisUtterance(" ");
-        prime.volume = 0;
-        window.speechSynthesis.speak(prime);
-      }catch(e){}
-    }
+    if (!("speechSynthesis" in window)) return;
+    try{
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) return;
+      refreshVoices();
+      var prime = new SpeechSynthesisUtterance(" ");
+      prime.volume = 0;
+      prime.lang = langA.speech;
+      var voice = pickVoice(langA);
+      if (voice) prime.voice = voice;
+      window.speechSynthesis.speak(prime);
+    }catch(e){}
   }
   function beginListening(side){
     state = "listening";
@@ -2002,9 +2108,7 @@
     pendingTurn = null;
     clearTimers();
     stopSession();
-    if ("speechSynthesis" in window){
-      try{ window.speechSynthesis.cancel(); }catch(e){}
-    }
+    cancelSpeech();
     releaseWakeLock();
     setLive("");
     $("clinicalCheck").hidden = true;
@@ -2171,9 +2275,7 @@
   /* ---------- لوحات الكاميرا والسجل ---------- */
   function openSheet(which){
     if (state !== "idle") endConversation(null);
-    else if ("speechSynthesis" in window){
-      try{ window.speechSynthesis.cancel(); }catch(e){}
-    }
+    else cancelSpeech();
     $("backdrop").hidden = false;
     $("camSheet").hidden = which !== "cam";
     $("histSheet").hidden = which !== "hist";
@@ -2183,15 +2285,13 @@
     var closeBtn = which === "cam" ? $("camClose") : which === "lang" ? $("langClose") : $("histClose");
     if (closeBtn) closeBtn.focus();
   }
-  function closeSheet(cancelSpeech){
+  function closeSheet(stopSpeech){
     $("backdrop").hidden = true;
     $("camSheet").hidden = true;
     $("histSheet").hidden = true;
     $("langSheet").hidden = true;
     camGen++;
-    if (cancelSpeech !== false && "speechSynthesis" in window){
-      try{ window.speechSynthesis.cancel(); }catch(e){}
-    }
+    if (stopSpeech !== false) cancelSpeech();
   }
   $("camOpen").addEventListener("click", function(){ openSheet("cam"); });
   $("histOpen").addEventListener("click", function(){ openSheet("hist"); });
@@ -2472,11 +2572,11 @@
       icu:{nurse:["Call the nurse", "Please call the nurse."],doctor:["Call the doctor", "Please call the doctor."],medicine:["I need my medicine", "I need my medicine, please."],nausea:["I feel nauseous", "I feel nauseous. I may vomit."],blanket:["I need a blanket", "I need a blanket, please."],pillow:["Adjust my pillow", "Please adjust my pillow."],situp:["Help me sit up", "Please help me sit up."],mouthcare:["Clean my mouth", "Please clean my mouth."],breathing:["Breathing difficulty","I have difficulty breathing. Please help me now."],pain:["I have pain","I have pain."],
         water:["I need water","I need water, please."],suction:["I need suction","I need suction, please."],
         position:["Change my position","Please change my position."],hot:["I feel hot","I feel hot."],
-        cold:["I feel cold","I feel cold."],yes:["Yes","Yes."],no:["No","No."],talk:["I want to talk","I want to talk to someone."],eat:["I want to eat", "I am hungry. I want to eat, please."],toilet:["I need the toilet", "I need the toilet, please."],family:["Call my family", "Please call my family."],fear:["I am afraid", "I am afraid. Please stay with me."],thirst:["I am thirsty", "I am thirsty. I need a drink, please."]},
+        cold:["I feel cold","I feel cold."],yes:["Yes","Yes."],no:["No","No."],talk:["I want to talk","I want to talk to someone."],eat:["I want to eat", "I am hungry. I want to eat, please."],toilet:["I need the toilet", "I need the toilet, please."],family:["Call my family", "Please call my family."],fear:["I am afraid", "I am afraid. Please stay with me."],thirst:["I am thirsty", "I am thirsty. I need a drink, please."],wudu:["I want to make wudu","I want to make wudu (ablution), please."],prayer:["I want to pray","I want to pray, please."]},
       sign:{pain:"I have pain.",doctor:"I need a doctor.",medicine:"I need medicine.",water:"I need water.",toilet:"I need the toilet.",yes:"Yes.",no:"No.",dontUnderstand:"I don't understand.",thankyou:"Thank you.",help:"I need help.",write:"Please write it down.",deaf:"I am deaf / hard of hearing.",
         slow:"Please face me and speak slowly.",interpreter:"I need a sign-language interpreter."},
       visual:{eye:"My eye hurts.",ear:"My ear hurts.",throat:"My throat hurts.",neck:"My neck hurts.",shoulder:"My shoulder hurts.",hand:"My hand hurts.",foot:"My foot hurts.",tooth:"My tooth hurts.",head:"My head hurts.",chest:"My chest hurts.",abdomen:"My abdomen hurts.",back:"My back hurts.",
-        arm:"My arm hurts.",leg:"My leg hurts.",toilet:"I need the toilet.",sleep:"I want to rest / sleep."}},
+        arm:"My arm hurts.",leg:"My leg hurts.",toilet:"I need the toilet.",sleep:"I want to rest / sleep.",wudu:"I want to make wudu (ablution), please.",prayer:"I want to pray, please."}},
     ar:{tag:"تواصل طبي شامل",back:"رجوع",language:"اللغة",chooseLang:"اختر لغة الواجهة",
       safetyT:"سلامة سريرية",safety:"الأولوية لدقة الأدوية والجرعات والحساسية والتعليمات الطبية. لا تعتمد على التطبيق وحده في القرارات السريرية الحرجة — أكّد مع إنسان.",
       liveSub:"ترجمة صوتية فورية متعددة اللغات",signSub:"لغة الإشارة والتواصل مع الصم",
@@ -2491,11 +2591,11 @@
       icu:{nurse:["نادوا التمريض", "نادوا التمريض من فضلكم."],doctor:["نادوا الدكتور", "نادوا الدكتور من فضلكم."],medicine:["عايز الدوا بتاعي", "عايز الدوا بتاعي من فضلكم."],nausea:["حاسس بغثيان", "حاسس بغثيان وممكن أرجّع."],blanket:["عايز بطانية", "عايز بطانية من فضلكم."],pillow:["ظبطوا المخدة", "ظبطوا المخدة من فضلكم."],situp:["ساعدوني أقعد", "ساعدوني أقعد من فضلكم."],mouthcare:["نضفوا بقي", "نضفوا بقي من فضلكم."],breathing:["صعوبة في التنفس","عندي صعوبة في التنفس. ساعدوني فورًا من فضلكم."],pain:["عندي ألم","عندي ألم."],
         water:["عايز مية","عايز مية من فضلكم."],suction:["عايز شفط","محتاج شفط من فضلكم."],
         position:["غيّروا وضعي","غيّروا وضعي من فضلكم."],hot:["حران","أنا حران."],
-        cold:["سقعان","أنا سقعان."],yes:["نعم","نعم."],no:["لا","لا."],talk:["عايز أتكلم","عايز أتكلم مع حد."],eat:["عايز آكل", "أنا جعان وعايز آكل من فضلكم."],toilet:["عايز الحمام", "عايز أروح الحمام من فضلكم."],family:["اتصلوا بأهلي", "اتصلوا بأهلي من فضلكم."],fear:["خايف", "أنا خايف. خليكم معايا من فضلكم."],thirst:["عطشان", "أنا عطشان. عايز أشرب من فضلكم."]},
+        cold:["سقعان","أنا سقعان."],yes:["نعم","نعم."],no:["لا","لا."],talk:["عايز أتكلم","عايز أتكلم مع حد."],eat:["عايز آكل", "أنا جعان وعايز آكل من فضلكم."],toilet:["عايز الحمام", "عايز أروح الحمام من فضلكم."],family:["اتصلوا بأهلي", "اتصلوا بأهلي من فضلكم."],fear:["خايف", "أنا خايف. خليكم معايا من فضلكم."],thirst:["عطشان", "أنا عطشان. عايز أشرب من فضلكم."],wudu:["عايز أتوضى","عايز أتوضى من فضلكم."],prayer:["عايز أصلي","عايز أصلي من فضلكم."]},
       sign:{pain:"عندي ألم.",doctor:"محتاج دكتور.",medicine:"محتاج دوا.",water:"عايز مية.",toilet:"عايز الحمام.",yes:"نعم.",no:"لا.",dontUnderstand:"مش فاهم.",thankyou:"شكرًا.",help:"أحتاج إلى مساعدة.",write:"اكتبها من فضلك.",deaf:"أنا أصم / ضعيف السمع.",
         slow:"واجهني وتكلم ببطء من فضلك.",interpreter:"أحتاج إلى مترجم لغة إشارة."},
       visual:{eye:"عيني بتوجعني.",ear:"ودني بتوجعني.",throat:"زوري بيوجعني.",neck:"رقبتي بتوجعني.",shoulder:"كتفي بيوجعني.",hand:"إيدي بتوجعني.",foot:"قدمي بتوجعني.",tooth:"ضرسي بيوجعني.",head:"رأسي يؤلمني.",chest:"صدري يؤلمني.",abdomen:"بطني تؤلمني.",back:"ظهري يؤلمني.",
-        arm:"ذراعي تؤلمني.",leg:"ساقي تؤلمني.",toilet:"أحتاج إلى الحمام.",sleep:"أريد أن أرتاح / أنام."}},
+        arm:"ذراعي تؤلمني.",leg:"ساقي تؤلمني.",toilet:"أحتاج إلى الحمام.",sleep:"أريد أن أرتاح / أنام.",wudu:"عايز أتوضى من فضلكم.",prayer:"عايز أصلي من فضلكم."}},
     de:{tag:"Universelle medizinische Kommunikation",back:"Zurück",language:"Sprache",chooseLang:"Oberflächensprache wählen",
       safetyT:"Klinische Sicherheit",safety:"Genauigkeit zuerst bei Medikamenten, Dosierungen, Allergien und medizinischen Anweisungen. Verlassen Sie sich bei kritischen klinischen Entscheidungen nicht allein auf diese App — Bestätigung durch einen Menschen.",
       liveSub:"Mehrsprachige Sprachübersetzung in Echtzeit",signSub:"Gebärdensprache und Kommunikation mit Gehörlosen",
@@ -2510,11 +2610,11 @@
       icu:{nurse:["Pflege rufen", "Bitte rufen Sie die Pflegekraft."],doctor:["Arzt rufen", "Bitte rufen Sie den Arzt."],medicine:["Ich brauche meine Medizin", "Ich brauche bitte meine Medizin."],nausea:["Mir ist übel", "Mir ist übel. Ich muss mich vielleicht übergeben."],blanket:["Ich brauche eine Decke", "Ich brauche bitte eine Decke."],pillow:["Kissen richten", "Bitte richten Sie mein Kissen."],situp:["Helfen Sie mir aufzusetzen", "Bitte helfen Sie mir, mich aufzusetzen."],mouthcare:["Mund reinigen", "Bitte reinigen Sie meinen Mund."],breathing:["Atemnot","Ich habe Atemnot. Bitte helfen Sie mir sofort."],pain:["Ich habe Schmerzen","Ich habe Schmerzen."],
         water:["Ich brauche Wasser","Ich brauche Wasser, bitte."],suction:["Ich brauche Absaugen","Ich muss abgesaugt werden, bitte."],
         position:["Lage ändern","Bitte ändern Sie meine Lage."],hot:["Mir ist heiß","Mir ist heiß."],
-        cold:["Mir ist kalt","Mir ist kalt."],yes:["Ja","Ja."],no:["Nein","Nein."],talk:["Ich möchte sprechen","Ich möchte mit jemandem sprechen."],eat:["Ich möchte essen", "Ich habe Hunger. Ich möchte bitte essen."],toilet:["Ich muss auf die Toilette", "Ich muss auf die Toilette, bitte."],family:["Familie anrufen", "Bitte rufen Sie meine Familie an."],fear:["Ich habe Angst", "Ich habe Angst. Bitte bleiben Sie bei mir."],thirst:["Ich habe Durst", "Ich habe Durst. Ich brauche etwas zu trinken, bitte."]},
+        cold:["Mir ist kalt","Mir ist kalt."],yes:["Ja","Ja."],no:["Nein","Nein."],talk:["Ich möchte sprechen","Ich möchte mit jemandem sprechen."],eat:["Ich möchte essen", "Ich habe Hunger. Ich möchte bitte essen."],toilet:["Ich muss auf die Toilette", "Ich muss auf die Toilette, bitte."],family:["Familie anrufen", "Bitte rufen Sie meine Familie an."],fear:["Ich habe Angst", "Ich habe Angst. Bitte bleiben Sie bei mir."],thirst:["Ich habe Durst", "Ich habe Durst. Ich brauche etwas zu trinken, bitte."],wudu:["Ich möchte Wudu machen","Ich möchte bitte die rituelle Waschung (Wudu) machen."],prayer:["Ich möchte beten","Ich möchte bitte beten."]},
       sign:{pain:"Ich habe Schmerzen.",doctor:"Ich brauche einen Arzt.",medicine:"Ich brauche Medizin.",water:"Ich brauche Wasser.",toilet:"Ich muss auf die Toilette.",yes:"Ja.",no:"Nein.",dontUnderstand:"Ich verstehe nicht.",thankyou:"Danke.",help:"Ich brauche Hilfe.",write:"Bitte schreiben Sie es auf.",deaf:"Ich bin gehörlos / schwerhörig.",
         slow:"Bitte schauen Sie mich an und sprechen Sie langsam.",interpreter:"Ich brauche einen Gebärdensprachdolmetscher."},
       visual:{eye:"Mein Auge tut weh.",ear:"Mein Ohr tut weh.",throat:"Mein Hals tut weh.",neck:"Mein Nacken tut weh.",shoulder:"Meine Schulter tut weh.",hand:"Meine Hand tut weh.",foot:"Mein Fuß tut weh.",tooth:"Mein Zahn tut weh.",head:"Mein Kopf tut weh.",chest:"Meine Brust tut weh.",abdomen:"Mein Bauch tut weh.",back:"Mein Rücken tut weh.",
-        arm:"Mein Arm tut weh.",leg:"Mein Bein tut weh.",toilet:"Ich muss auf die Toilette.",sleep:"Ich möchte mich ausruhen / schlafen."}},
+        arm:"Mein Arm tut weh.",leg:"Mein Bein tut weh.",toilet:"Ich muss auf die Toilette.",sleep:"Ich möchte mich ausruhen / schlafen.",wudu:"Ich möchte bitte die rituelle Waschung (Wudu) machen.",prayer:"Ich möchte bitte beten."}},
     fr:{tag:"Communication médicale universelle",back:"Retour",language:"Langue",chooseLang:"Choisir la langue de l'interface",
       safetyT:"Sécurité clinique",safety:"Précision d'abord pour les médicaments, les doses, les allergies et les instructions médicales. Ne vous fiez pas uniquement à cette application pour les décisions cliniques critiques — confirmation par un humain.",
       liveSub:"Traduction vocale multilingue en temps réel",signSub:"Langue des signes et communication avec les sourds",
@@ -2529,11 +2629,11 @@
       icu:{nurse:["Appeler l'infirmier", "Appelez l'infirmier, s'il vous plaît."],doctor:["Appeler le médecin", "Appelez le médecin, s'il vous plaît."],medicine:["Je veux mon médicament", "Je veux mon médicament, s'il vous plaît."],nausea:["J'ai la nausée", "J'ai la nausée. Je risque de vomir."],blanket:["Je veux une couverture", "Je veux une couverture, s'il vous plaît."],pillow:["Ajuster mon oreiller", "Ajustez mon oreiller, s'il vous plaît."],situp:["Aidez-moi à m'asseoir", "Aidez-moi à m'asseoir, s'il vous plaît."],mouthcare:["Nettoyer ma bouche", "Nettoyez ma bouche, s'il vous plaît."],breathing:["Difficulté respiratoire","J'ai du mal à respirer. Aidez-moi tout de suite, s'il vous plaît."],pain:["J'ai mal","J'ai mal."],
         water:["Je veux de l'eau","Je veux de l'eau, s'il vous plaît."],suction:["Aspiration","J'ai besoin d'une aspiration, s'il vous plaît."],
         position:["Changer ma position","Changez ma position, s'il vous plaît."],hot:["J'ai chaud","J'ai chaud."],
-        cold:["J'ai froid","J'ai froid."],yes:["Oui","Oui."],no:["Non","Non."],talk:["Je veux parler","Je veux parler à quelqu'un."],eat:["Je veux manger", "J'ai faim. Je veux manger, s'il vous plaît."],toilet:["Je dois aller aux toilettes", "Je dois aller aux toilettes, s’il vous plaît."],family:["Appeler ma famille", "Appelez ma famille, s'il vous plaît."],fear:["J'ai peur", "J'ai peur. Restez avec moi, s'il vous plaît."],thirst:["J’ai soif", "J’ai soif. J’ai besoin de boire, s’il vous plaît."]},
+        cold:["J'ai froid","J'ai froid."],yes:["Oui","Oui."],no:["Non","Non."],talk:["Je veux parler","Je veux parler à quelqu'un."],eat:["Je veux manger", "J'ai faim. Je veux manger, s'il vous plaît."],toilet:["Je dois aller aux toilettes", "Je dois aller aux toilettes, s’il vous plaît."],family:["Appeler ma famille", "Appelez ma famille, s'il vous plaît."],fear:["J'ai peur", "J'ai peur. Restez avec moi, s'il vous plaît."],thirst:["J’ai soif", "J’ai soif. J’ai besoin de boire, s’il vous plaît."],wudu:["Je veux faire les ablutions","Je veux faire les ablutions (wudu), s'il vous plaît."],prayer:["Je veux prier","Je veux prier, s'il vous plaît."]},
       sign:{pain:"J'ai mal.",doctor:"J'ai besoin d'un médecin.",medicine:"J'ai besoin de médicaments.",water:"J'ai besoin d'eau.",toilet:"Je dois aller aux toilettes.",yes:"Oui.",no:"Non.",dontUnderstand:"Je ne comprends pas.",thankyou:"Merci.",help:"J'ai besoin d'aide.",write:"Écrivez-le, s'il vous plaît.",deaf:"Je suis sourd / malentendant.",
         slow:"Regardez-moi et parlez lentement, s'il vous plaît.",interpreter:"J'ai besoin d'un interprète en langue des signes."},
       visual:{eye:"J'ai mal à l'œil.",ear:"J'ai mal à l'oreille.",throat:"J'ai mal à la gorge.",neck:"J'ai mal au cou.",shoulder:"J'ai mal à l'épaule.",hand:"J'ai mal à la main.",foot:"J'ai mal au pied.",tooth:"J'ai mal à la dent.",head:"J'ai mal à la tête.",chest:"J'ai mal à la poitrine.",abdomen:"J'ai mal au ventre.",back:"J'ai mal au dos.",
-        arm:"J'ai mal au bras.",leg:"J'ai mal à la jambe.",toilet:"Je dois aller aux toilettes.",sleep:"Je veux me reposer / dormir."}},
+        arm:"J'ai mal au bras.",leg:"J'ai mal à la jambe.",toilet:"Je dois aller aux toilettes.",sleep:"Je veux me reposer / dormir.",wudu:"Je veux faire les ablutions (wudu), s'il vous plaît.",prayer:"Je veux prier, s'il vous plaît."}},
     tr:{tag:"Evrensel Tıbbi İletişim",back:"Geri",language:"Dil",chooseLang:"Arayüz dilini seçin",
       safetyT:"Klinik güvenlik",safety:"İlaçlar, dozlar, alerjiler ve tıbbi talimatlarda önce doğruluk. Kritik klinik kararlarda yalnızca bu uygulamaya güvenmeyin — bir insanla doğrulayın.",
       liveSub:"Gerçek zamanlı çok dilli sesli çeviri",signSub:"İşaret dili ve işitme engellilerle iletişim",
@@ -2548,11 +2648,11 @@
       icu:{nurse:["Hemşireyi çağırın", "Lütfen hemşireyi çağırın."],doctor:["Doktoru çağırın", "Lütfen doktoru çağırın."],medicine:["İlacımı istiyorum", "Lütfen ilacımı verin."],nausea:["Midem bulanıyor", "Midem bulanıyor. Kusabilirim."],blanket:["Battaniye istiyorum", "Lütfen battaniye verin."],pillow:["Yastığımı düzeltin", "Lütfen yastığımı düzeltin."],situp:["Oturmama yardım edin", "Lütfen oturmama yardım edin."],mouthcare:["Ağzımı temizleyin", "Lütfen ağzımı temizleyin."],breathing:["Nefes darlığı","Nefes almakta zorlanıyorum. Lütfen hemen yardım edin."],pain:["Ağrım var","Ağrım var."],
         water:["Su istiyorum","Su istiyorum, lütfen."],suction:["Aspirasyon istiyorum","Aspirasyon istiyorum, lütfen."],
         position:["Pozisyonumu değiştirin","Lütfen pozisyonumu değiştirin."],hot:["Sıcak hissediyorum","Sıcak hissediyorum."],
-        cold:["Üşüyorum","Üşüyorum."],yes:["Evet","Evet."],no:["Hayır","Hayır."],talk:["Konuşmak istiyorum","Birisiyle konuşmak istiyorum."],eat:["Yemek istiyorum", "Açım. Yemek istiyorum, lütfen."],toilet:["Tuvalete gitmem gerekiyor", "Tuvalete gitmem gerekiyor, lütfen."],family:["Ailemi arayın", "Lütfen ailemi arayın."],fear:["Korkuyorum", "Korkuyorum. Lütfen yanımda kalın."],thirst:["Susadım", "Susadım. Bir şey içmem gerekiyor, lütfen."]},
+        cold:["Üşüyorum","Üşüyorum."],yes:["Evet","Evet."],no:["Hayır","Hayır."],talk:["Konuşmak istiyorum","Birisiyle konuşmak istiyorum."],eat:["Yemek istiyorum", "Açım. Yemek istiyorum, lütfen."],toilet:["Tuvalete gitmem gerekiyor", "Tuvalete gitmem gerekiyor, lütfen."],family:["Ailemi arayın", "Lütfen ailemi arayın."],fear:["Korkuyorum", "Korkuyorum. Lütfen yanımda kalın."],thirst:["Susadım", "Susadım. Bir şey içmem gerekiyor, lütfen."],wudu:["Abdest almak istiyorum","Abdest almak istiyorum, lütfen."],prayer:["Namaz kılmak istiyorum","Namaz kılmak istiyorum, lütfen."]},
       sign:{pain:"Ağrım var.",doctor:"Doktora ihtiyacım var.",medicine:"İlaca ihtiyacım var.",water:"Suya ihtiyacım var.",toilet:"Tuvalete gitmem gerekiyor.",yes:"Evet.",no:"Hayır.",dontUnderstand:"Anlamıyorum.",thankyou:"Teşekkür ederim.",help:"Yardıma ihtiyacım var.",write:"Lütfen yazın.",deaf:"Sağırım / ağır işitiyorum.",
         slow:"Lütfen bana bakın ve yavaş konuşun.",interpreter:"İşaret dili tercümanına ihtiyacım var."},
       visual:{eye:"Gözüm ağrıyor.",ear:"Kulağım ağrıyor.",throat:"Boğazım ağrıyor.",neck:"Boynum ağrıyor.",shoulder:"Omzum ağrıyor.",hand:"Elim ağrıyor.",foot:"Ayağım ağrıyor.",tooth:"Dişim ağrıyor.",head:"Başım ağrıyor.",chest:"Göğsüm ağrıyor.",abdomen:"Karnım ağrıyor.",back:"Sırtım ağrıyor.",
-        arm:"Kolum ağrıyor.",leg:"Bacağım ağrıyor.",toilet:"Tuvalete gitmem gerekiyor.",sleep:"Dinlenmek / uyumak istiyorum."}},
+        arm:"Kolum ağrıyor.",leg:"Bacağım ağrıyor.",toilet:"Tuvalete gitmem gerekiyor.",sleep:"Dinlenmek / uyumak istiyorum.",wudu:"Abdest almak istiyorum, lütfen.",prayer:"Namaz kılmak istiyorum, lütfen."}},
     ur:{tag:"عالمگیر طبی رابطہ",back:"واپس",language:"زبان",chooseLang:"انٹرفیس کی زبان منتخب کریں",
       safetyT:"طبی حفاظت",safety:"ادویات، خوراک، الرجی اور طبی ہدایات میں درستگی سب سے پہلے۔ اہم طبی فیصلوں میں صرف اس ایپ پر بھروسا نہ کریں — کسی انسان سے تصدیق کریں۔",
       liveSub:"فوری کثیر لسانی آواز ترجمہ",signSub:"اشاروں کی زبان اور بہروں سے رابطہ",
@@ -2567,11 +2667,11 @@
       icu:{nurse:["نرس کو بلائیں", "براہ کرم نرس کو بلائیں۔"],doctor:["ڈاکٹر کو بلائیں", "براہ کرم ڈاکٹر کو بلائیں۔"],medicine:["مجھے اپنی دوا چاہیے", "براہ کرم مجھے میری دوا دیں۔"],nausea:["مجھے متلی ہو رہی ہے", "مجھے متلی ہو رہی ہے۔ شاید قے ہو جائے۔"],blanket:["مجھے کمبل چاہیے", "براہ کرم مجھے کمبل دیں۔"],pillow:["میرا تکیہ ٹھیک کریں", "براہ کرم میرا تکیہ ٹھیک کریں۔"],situp:["مجھے بٹھانے میں مدد کریں", "براہ کرم مجھے بٹھانے میں مدد کریں۔"],mouthcare:["میرا منہ صاف کریں", "براہ کرم میرا منہ صاف کریں۔"],breathing:["سانس کی تکلیف","مجھے سانس لینے میں تکلیف ہے۔ براہ کرم فوراً مدد کریں۔"],pain:["مجھے درد ہے","مجھے درد ہے۔"],
         water:["مجھے پانی چاہیے","مجھے پانی چاہیے، براہ کرم۔"],suction:["مجھے سکشن چاہیے","مجھے سکشن چاہیے، براہ کرم۔"],
         position:["میری پوزیشن بدلیں","براہ کرم میری پوزیشن بدلیں۔"],hot:["مجھے گرمی لگ رہی ہے","مجھے گرمی لگ رہی ہے۔"],
-        cold:["مجھے سردی لگ رہی ہے","مجھے سردی لگ رہی ہے۔"],yes:["ہاں","ہاں۔"],no:["نہیں","نہیں۔"],talk:["میں بات کرنا چاہتا ہوں","میں کسی سے بات کرنا چاہتا ہوں۔"],eat:["مجھے کھانا ہے", "مجھے بھوک لگی ہے۔ مجھے کھانا ہے، براہ کرم۔"],toilet:["مجھے بیت الخلا جانا ہے", "مجھے بیت الخلا جانا ہے، براہ کرم۔"],family:["میرے گھر والوں کو بلائیں", "براہ کرم میرے گھر والوں کو فون کریں۔"],fear:["مجھے ڈر لگ رہا ہے", "مجھے ڈر لگ رہا ہے۔ براہ کرم میرے پاس رہیں۔"],thirst:["مجھے پیاس لگی ہے", "مجھے پیاس لگی ہے۔ مجھے کچھ پینا ہے، براہ کرم۔"]},
+        cold:["مجھے سردی لگ رہی ہے","مجھے سردی لگ رہی ہے۔"],yes:["ہاں","ہاں۔"],no:["نہیں","نہیں۔"],talk:["میں بات کرنا چاہتا ہوں","میں کسی سے بات کرنا چاہتا ہوں۔"],eat:["مجھے کھانا ہے", "مجھے بھوک لگی ہے۔ مجھے کھانا ہے، براہ کرم۔"],toilet:["مجھے بیت الخلا جانا ہے", "مجھے بیت الخلا جانا ہے، براہ کرم۔"],family:["میرے گھر والوں کو بلائیں", "براہ کرم میرے گھر والوں کو فون کریں۔"],fear:["مجھے ڈر لگ رہا ہے", "مجھے ڈر لگ رہا ہے۔ براہ کرم میرے پاس رہیں۔"],thirst:["مجھے پیاس لگی ہے", "مجھے پیاس لگی ہے۔ مجھے کچھ پینا ہے، براہ کرم۔"],wudu:["میں وضو کرنا چاہتا ہوں","براہ کرم، میں وضو کرنا چاہتا ہوں۔"],prayer:["میں نماز پڑھنا چاہتا ہوں","براہ کرم، میں نماز پڑھنا چاہتا ہوں۔"]},
       sign:{pain:"مجھے درد ہے۔",doctor:"مجھے ڈاکٹر چاہیے۔",medicine:"مجھے دوا چاہیے۔",water:"مجھے پانی چاہیے۔",toilet:"مجھے بیت الخلا جانا ہے۔",yes:"ہاں۔",no:"نہیں۔",dontUnderstand:"مجھے سمجھ نہیں آ رہا۔",thankyou:"شکریہ۔",help:"مجھے مدد چاہیے۔",write:"براہ کرم لکھ دیں۔",deaf:"میں بہرا ہوں / کم سنتا ہوں۔",
         slow:"براہ کرم میری طرف دیکھ کر آہستہ بولیں۔",interpreter:"مجھے اشاروں کی زبان کا ترجمان چاہیے۔"},
       visual:{eye:"میری آنکھ میں درد ہے۔",ear:"میرے کان میں درد ہے۔",throat:"میرے گلے میں درد ہے۔",neck:"میری گردن میں درد ہے۔",shoulder:"میرے کندھے میں درد ہے۔",hand:"میرے ہاتھ میں درد ہے۔",foot:"میرے پاؤں میں درد ہے۔",tooth:"میرے دانت میں درد ہے۔",head:"میرے سر میں درد ہے۔",chest:"میرے سینے میں درد ہے۔",abdomen:"میرے پیٹ میں درد ہے۔",back:"میری کمر میں درد ہے۔",
-        arm:"میرے بازو میں درد ہے۔",leg:"میری ٹانگ میں درد ہے۔",toilet:"مجھے بیت الخلا جانا ہے۔",sleep:"میں آرام / سونا چاہتا ہوں۔"}},
+        arm:"میرے بازو میں درد ہے۔",leg:"میری ٹانگ میں درد ہے۔",toilet:"مجھے بیت الخلا جانا ہے۔",sleep:"میں آرام / سونا چاہتا ہوں۔",wudu:"براہ کرم، میں وضو کرنا چاہتا ہوں۔",prayer:"براہ کرم، میں نماز پڑھنا چاہتا ہوں۔"}},
     zh:{tag:"通用医疗沟通",back:"返回",language:"语言",chooseLang:"选择界面语言",
       safetyT:"临床安全",safety:"药物、剂量、过敏和医疗说明的准确性优先。关键临床决定不要只依赖本应用——请由人确认。",
       liveSub:"实时多语言语音翻译",signSub:"手语和聋人沟通",
@@ -2586,11 +2686,11 @@
       icu:{nurse:["叫护士", "请叫护士。"],doctor:["叫医生", "请叫医生。"],medicine:["我需要我的药", "请给我我的药。"],nausea:["我恶心", "我恶心，可能会吐。"],blanket:["我需要毯子", "请给我一条毯子。"],pillow:["调整我的枕头", "请调整我的枕头。"],situp:["帮我坐起来", "请帮我坐起来。"],mouthcare:["清洁我的口腔", "请清洁我的口腔。"],breathing:["呼吸困难","我呼吸困难。请立即帮助我。"],pain:["我疼痛","我疼痛。"],
         water:["我需要水","请给我水。"],suction:["我需要吸痰","请给我吸痰。"],
         position:["改变我的体位","请改变我的体位。"],hot:["我觉得热","我觉得热。"],
-        cold:["我觉得冷","我觉得冷。"],yes:["是","是。"],no:["否","否。"],talk:["我想说话","我想和人说话。"],eat:["我想吃东西", "我饿了，我想吃东西。"],toilet:["我需要上厕所", "我需要上厕所，谢谢。"],family:["联系我的家人", "请联系我的家人。"],fear:["我害怕", "我害怕。请陪着我。"],thirst:["我口渴", "我口渴。我需要喝水，谢谢。"]},
+        cold:["我觉得冷","我觉得冷。"],yes:["是","是。"],no:["否","否。"],talk:["我想说话","我想和人说话。"],eat:["我想吃东西", "我饿了，我想吃东西。"],toilet:["我需要上厕所", "我需要上厕所，谢谢。"],family:["联系我的家人", "请联系我的家人。"],fear:["我害怕", "我害怕。请陪着我。"],thirst:["我口渴", "我口渴。我需要喝水，谢谢。"],wudu:["我想做小净","请让我做小净（净礼）。"],prayer:["我想礼拜","请让我礼拜。"]},
       sign:{pain:"我疼痛。",doctor:"我需要医生。",medicine:"我需要药。",water:"我需要水。",toilet:"我需要上厕所。",yes:"是。",no:"否。",dontUnderstand:"我不明白。",thankyou:"谢谢。",help:"我需要帮助。",write:"请写下来。",deaf:"我是聋人/听力不好。",
         slow:"请面对我，慢慢说话。",interpreter:"我需要手语翻译。"},
       visual:{eye:"我眼睛疼。",ear:"我耳朵疼。",throat:"我喉咙疼。",neck:"我脖子疼。",shoulder:"我肩膀疼。",hand:"我手疼。",foot:"我脚疼。",tooth:"我牙疼。",head:"我头疼。",chest:"我胸口疼。",abdomen:"我肚子疼。",back:"我背疼。",
-        arm:"我手臂疼。",leg:"我腿疼。",toilet:"我需要上厕所。",sleep:"我想休息/睡觉。"}},
+        arm:"我手臂疼。",leg:"我腿疼。",toilet:"我需要上厕所。",sleep:"我想休息/睡觉。",wudu:"请让我做小净（净礼）。",prayer:"请让我礼拜。"}},
     es:{tag:"Comunicación Médica Universal",back:"Atrás",language:"Idioma",chooseLang:"Elige el idioma de la interfaz",
       safetyT:"Seguridad clínica",safety:"Precisión primero en medicamentos, dosis, alergias e instrucciones médicas. No te fíes solo de esta app para decisiones clínicas críticas — confirmación humana.",
       liveSub:"Traducción de voz multilingüe en tiempo real",signSub:"Lengua de señas y comunicación con personas sordas",
@@ -2605,11 +2705,11 @@
       icu:{nurse:["Llamar a enfermería", "Llame a enfermería, por favor."],doctor:["Llamar al médico", "Llame al médico, por favor."],medicine:["Necesito mi medicina", "Necesito mi medicina, por favor."],nausea:["Tengo náuseas", "Tengo náuseas. Puede que vomite."],blanket:["Necesito una manta", "Necesito una manta, por favor."],pillow:["Ajustar mi almohada", "Ajuste mi almohada, por favor."],situp:["Ayúdeme a sentarme", "Ayúdeme a sentarme, por favor."],mouthcare:["Limpiar mi boca", "Limpie mi boca, por favor."],breathing:["Dificultad para respirar","Tengo dificultad para respirar. Ayúdeme ahora, por favor."],pain:["Tengo dolor","Tengo dolor."],
         water:["Necesito agua","Necesito agua, por favor."],suction:["Necesito aspiración","Necesito aspiración, por favor."],
         position:["Cambiar mi posición","Cambie mi posición, por favor."],hot:["Tengo calor","Tengo calor."],
-        cold:["Tengo frío","Tengo frío."],yes:["Sí","Sí."],no:["No","No."],talk:["Quiero hablar","Quiero hablar con alguien."],eat:["Quiero comer", "Tengo hambre. Quiero comer, por favor."],toilet:["Necesito ir al baño", "Necesito ir al baño, por favor."],family:["Llamar a mi familia", "Llame a mi familia, por favor."],fear:["Tengo miedo", "Tengo miedo. Quédese conmigo, por favor."],thirst:["Tengo sed", "Tengo sed. Necesito beber algo, por favor."]},
+        cold:["Tengo frío","Tengo frío."],yes:["Sí","Sí."],no:["No","No."],talk:["Quiero hablar","Quiero hablar con alguien."],eat:["Quiero comer", "Tengo hambre. Quiero comer, por favor."],toilet:["Necesito ir al baño", "Necesito ir al baño, por favor."],family:["Llamar a mi familia", "Llame a mi familia, por favor."],fear:["Tengo miedo", "Tengo miedo. Quédese conmigo, por favor."],thirst:["Tengo sed", "Tengo sed. Necesito beber algo, por favor."],wudu:["Quiero hacer la ablución","Quiero hacer la ablución (wudu), por favor."],prayer:["Quiero rezar","Quiero rezar, por favor."]},
       sign:{pain:"Tengo dolor.",doctor:"Necesito un médico.",medicine:"Necesito medicina.",water:"Necesito agua.",toilet:"Necesito ir al baño.",yes:"Sí.",no:"No.",dontUnderstand:"No entiendo.",thankyou:"Gracias.",help:"Necesito ayuda.",write:"Escríbalo, por favor.",deaf:"Soy sordo / tengo pérdida auditiva.",
         slow:"Míreme y hable despacio, por favor.",interpreter:"Necesito un intérprete de lengua de señas."},
       visual:{eye:"Me duele el ojo.",ear:"Me duele el oído.",throat:"Me duele la garganta.",neck:"Me duele el cuello.",shoulder:"Me duele el hombro.",hand:"Me duele la mano.",foot:"Me duele el pie.",tooth:"Me duele el diente.",head:"Me duele la cabeza.",chest:"Me duele el pecho.",abdomen:"Me duele el abdomen.",back:"Me duele la espalda.",
-        arm:"Me duele el brazo.",leg:"Me duele la pierna.",toilet:"Necesito ir al baño.",sleep:"Quiero descansar / dormir."}},
+        arm:"Me duele el brazo.",leg:"Me duele la pierna.",toilet:"Necesito ir al baño.",sleep:"Quiero descansar / dormir.",wudu:"Quiero hacer la ablución (wudu), por favor.",prayer:"Quiero rezar, por favor."}},
     hi:{tag:"सार्वभौमिक चिकित्सा संचार",back:"वापस",language:"भाषा",chooseLang:"इंटरफ़ेस भाषा चुनें",
       safetyT:"नैदानिक सुरक्षा",safety:"दवाओं, खुराक, एलर्जी और चिकित्सा निर्देशों में सटीकता पहले। महत्वपूर्ण नैदानिक निर्णयों के लिए केवल इस ऐप पर निर्भर न रहें — इंसान से पुष्टि करें।",
       liveSub:"वास्तविक समय बहुभाषी आवाज़ अनुवाद",signSub:"सांकेतिक भाषा और बधिर संचार",
@@ -2624,11 +2724,11 @@
       icu:{nurse:["नर्स को बुलाएँ", "कृपया नर्स को बुलाएँ।"],doctor:["डॉक्टर को बुलाएँ", "कृपया डॉक्टर को बुलाएँ।"],medicine:["मुझे मेरी दवा चाहिए", "कृपया मुझे मेरी दवा दें।"],nausea:["मुझे मतली हो रही है", "मुझे मतली हो रही है। शायद उल्टी हो जाए।"],blanket:["मुझे कंबल चाहिए", "कृपया मुझे कंबल दें।"],pillow:["मेरा तकिया ठीक करें", "कृपया मेरा तकिया ठीक करें।"],situp:["मुझे बैठने में मदद करें", "कृपया मुझे बैठने में मदद करें।"],mouthcare:["मेरा मुँह साफ़ करें", "कृपया मेरा मुँह साफ़ करें।"],breathing:["साँस की तकलीफ़","मुझे साँस लेने में तकलीफ़ है। कृपया तुरंत मदद करें।"],pain:["मुझे दर्द है","मुझे दर्द है।"],
         water:["मुझे पानी चाहिए","मुझे पानी चाहिए, कृपया।"],suction:["मुझे सक्शन चाहिए","मुझे सक्शन चाहिए, कृपया।"],
         position:["मेरी स्थिति बदलें","कृपया मेरी स्थिति बदलें।"],hot:["मुझे गर्मी लग रही है","मुझे गर्मी लग रही है।"],
-        cold:["मुझे ठंड लग रही है","मुझे ठंड लग रही है।"],yes:["हाँ","हाँ।"],no:["नहीं","नहीं।"],talk:["मैं बात करना चाहता हूँ","मैं किसी से बात करना चाहता हूँ।"],eat:["मुझे खाना है", "मुझे भूख लगी है। मुझे खाना है, कृपया।"],toilet:["मुझे शौचालय जाना है", "मुझे शौचालय जाना है, कृपया।"],family:["मेरे परिवार को बुलाएँ", "कृपया मेरे परिवार को फ़ोन करें।"],fear:["मुझे डर लग रहा है", "मुझे डर लग रहा है। कृपया मेरे पास रहें।"],thirst:["मुझे प्यास लगी है", "मुझे प्यास लगी है। मुझे कुछ पीना है, कृपया।"]},
+        cold:["मुझे ठंड लग रही है","मुझे ठंड लग रही है।"],yes:["हाँ","हाँ।"],no:["नहीं","नहीं।"],talk:["मैं बात करना चाहता हूँ","मैं किसी से बात करना चाहता हूँ।"],eat:["मुझे खाना है", "मुझे भूख लगी है। मुझे खाना है, कृपया।"],toilet:["मुझे शौचालय जाना है", "मुझे शौचालय जाना है, कृपया।"],family:["मेरे परिवार को बुलाएँ", "कृपया मेरे परिवार को फ़ोन करें।"],fear:["मुझे डर लग रहा है", "मुझे डर लग रहा है। कृपया मेरे पास रहें।"],thirst:["मुझे प्यास लगी है", "मुझे प्यास लगी है। मुझे कुछ पीना है, कृपया।"],wudu:["मैं वुज़ू करना चाहता हूँ","कृपया, मैं वुज़ू करना चाहता हूँ।"],prayer:["मैं नमाज़ पढ़ना चाहता हूँ","कृपया, मैं नमाज़ पढ़ना चाहता हूँ।"]},
       sign:{pain:"मुझे दर्द है।",doctor:"मुझे डॉक्टर चाहिए।",medicine:"मुझे दवा चाहिए।",water:"मुझे पानी चाहिए।",toilet:"मुझे शौचालय जाना है।",yes:"हाँ।",no:"नहीं।",dontUnderstand:"मुझे समझ नहीं आ रहा।",thankyou:"धन्यवाद।",help:"मुझे मदद चाहिए।",write:"कृपया लिख दीजिए।",deaf:"मैं बधिर हूँ / कम सुनता हूँ।",
         slow:"कृपया मेरी ओर देखकर धीरे बोलिए।",interpreter:"मुझे सांकेतिक भाषा दुभाषिया चाहिए।"},
       visual:{eye:"मेरी आँख में दर्द है।",ear:"मेरे कान में दर्द है।",throat:"मेरे गले में दर्द है।",neck:"मेरी गर्दन में दर्द है।",shoulder:"मेरे कंधे में दर्द है।",hand:"मेरे हाथ में दर्द है।",foot:"मेरे पैर में दर्द है।",tooth:"मेरे दाँत में दर्द है।",head:"मेरे सिर में दर्द है।",chest:"मेरी छाती में दर्द है।",abdomen:"मेरे पेट में दर्द है।",back:"मेरी पीठ में दर्द है।",
-        arm:"मेरी बाँह में दर्द है।",leg:"मेरे पैर में दर्द है।",toilet:"मुझे शौचालय जाना है।",sleep:"मैं आराम / सोना चाहता हूँ।"}},
+        arm:"मेरी बाँह में दर्द है।",leg:"मेरे पैर में दर्द है।",toilet:"मुझे शौचालय जाना है।",sleep:"मैं आराम / सोना चाहता हूँ।",wudu:"कृपया, मैं वुज़ू करना चाहता हूँ।",prayer:"कृपया, मैं नमाज़ पढ़ना चाहता हूँ।"}},
     ru:{tag:"Универсальная медицинская коммуникация",back:"Назад",language:"Язык",chooseLang:"Выберите язык интерфейса",
       safetyT:"Клиническая безопасность",safety:"Точность прежде всего для лекарств, доз, аллергий и медицинских назначений. Не полагайтесь только на это приложение в критических клинических решениях — подтверждение человеком.",
       liveSub:"Голосовой перевод в реальном времени",signSub:"Жестовый язык и общение с глухими",
@@ -2643,11 +2743,11 @@
       icu:{nurse:["Позвать медсестру", "Позовите медсестру, пожалуйста."],doctor:["Позвать врача", "Позовите врача, пожалуйста."],medicine:["Мне нужно моё лекарство", "Мне нужно моё лекарство, пожалуйста."],nausea:["Меня тошнит", "Меня тошнит. Меня может вырвать."],blanket:["Мне нужно одеяло", "Мне нужно одеяло, пожалуйста."],pillow:["Поправить подушку", "Поправьте мою подушку, пожалуйста."],situp:["Помогите мне сесть", "Помогите мне сесть, пожалуйста."],mouthcare:["Очистить рот", "Очистите мой рот, пожалуйста."],breathing:["Трудно дышать","Мне трудно дышать. Помогите мне немедленно, пожалуйста."],pain:["У меня боль","У меня боль."],
         water:["Мне нужна вода","Мне нужна вода, пожалуйста."],suction:["Нужна санация","Мне нужна санация, пожалуйста."],
         position:["Изменить положение","Измените моё положение, пожалуйста."],hot:["Мне жарко","Мне жарко."],
-        cold:["Мне холодно","Мне холодно."],yes:["Да","Да."],no:["Нет","Нет."],talk:["Я хочу поговорить","Я хочу поговорить с кем-нибудь."],eat:["Я хочу есть", "Я голоден. Я хочу есть, пожалуйста."],toilet:["Мне нужно в туалет", "Мне нужно в туалет, пожалуйста."],family:["Позвонить моей семье", "Позвоните моей семье, пожалуйста."],fear:["Мне страшно", "Мне страшно. Пожалуйста, останьтесь со мной."],thirst:["Я хочу пить", "Я хочу пить. Мне нужно попить, пожалуйста."]},
+        cold:["Мне холодно","Мне холодно."],yes:["Да","Да."],no:["Нет","Нет."],talk:["Я хочу поговорить","Я хочу поговорить с кем-нибудь."],eat:["Я хочу есть", "Я голоден. Я хочу есть, пожалуйста."],toilet:["Мне нужно в туалет", "Мне нужно в туалет, пожалуйста."],family:["Позвонить моей семье", "Позвоните моей семье, пожалуйста."],fear:["Мне страшно", "Мне страшно. Пожалуйста, останьтесь со мной."],thirst:["Я хочу пить", "Я хочу пить. Мне нужно попить, пожалуйста."],wudu:["Я хочу совершить вуду","Я хочу совершить омовение (вуду), пожалуйста."],prayer:["Я хочу помолиться","Я хочу помолиться, пожалуйста."]},
       sign:{pain:"У меня боль.",doctor:"Мне нужен врач.",medicine:"Мне нужно лекарство.",water:"Мне нужна вода.",toilet:"Мне нужно в туалет.",yes:"Да.",no:"Нет.",dontUnderstand:"Я не понимаю.",thankyou:"Спасибо.",help:"Мне нужна помощь.",write:"Напишите, пожалуйста.",deaf:"Я глухой / плохо слышу.",
         slow:"Смотрите на меня и говорите медленно, пожалуйста.",interpreter:"Мне нужен переводчик жестового языка."},
       visual:{eye:"У меня болит глаз.",ear:"У меня болит ухо.",throat:"У меня болит горло.",neck:"У меня болит шея.",shoulder:"У меня болит плечо.",hand:"У меня болит рука.",foot:"У меня болит ступня.",tooth:"У меня болит зуб.",head:"У меня болит голова.",chest:"У меня болит грудь.",abdomen:"У меня болит живот.",back:"У меня болит спина.",
-        arm:"У меня болит рука.",leg:"У меня болит нога.",toilet:"Мне нужно в туалет.",sleep:"Я хочу отдохнуть / спать."}},
+        arm:"У меня болит рука.",leg:"У меня болит нога.",toilet:"Мне нужно в туалет.",sleep:"Я хочу отдохнуть / спать.",wudu:"Я хочу совершить омовение (вуду), пожалуйста.",prayer:"Я хочу помолиться, пожалуйста."}},
     ne:{tag:"विश्वव्यापी चिकित्सा सञ्चार",back:"पछाडि",language:"भाषा",chooseLang:"इन्टरफेस भाषा छान्नुहोस्",
       safetyT:"क्लिनिकल सुरक्षा",safety:"औषधि, खुराक, एलर्जी र चिकित्सा निर्देशनमा शुद्धता पहिलो। गम्भीर क्लिनिकल निर्णयमा यो एपमा मात्र भर नपर्नुहोस् — मानिससँग पुष्टि गर्नुहोस्।",
       liveSub:"प्रत्यक्ष बहुभाषिक आवाज अनुवाद",signSub:"साङ्केतिक भाषा र बहिरा सञ्चार",
@@ -2662,11 +2762,11 @@
       icu:{nurse:["नर्स बोलाउनुहोस्", "कृपया नर्स बोलाउनुहोस्।"],doctor:["डाक्टर बोलाउनुहोस्", "कृपया डाक्टर बोलाउनुहोस्।"],medicine:["मलाई मेरो औषधि चाहियो", "कृपया मलाई मेरो औषधि दिनुहोस्।"],nausea:["मलाई वाकवाकी लागेको छ", "मलाई वाकवाकी लागेको छ। बान्ता हुन सक्छ।"],blanket:["मलाई कम्बल चाहियो", "कृपया मलाई कम्बल दिनुहोस्।"],pillow:["मेरो सिरानी मिलाउनुहोस्", "कृपया मेरो सिरानी मिलाउनुहोस्।"],situp:["मलाई बस्न मद्दत गर्नुहोस्", "कृपया मलाई बस्न मद्दत गर्नुहोस्।"],mouthcare:["मेरो मुख सफा गर्नुहोस्", "कृपया मेरो मुख सफा गर्नुहोस्।"],breathing:["सास फेर्न गाह्रो","मलाई सास फेर्न गाह्रो छ। कृपया तुरुन्त मद्दत गर्नुहोस्।"],pain:["मलाई दुखेको छ","मलाई दुखेको छ।"],
         water:["मलाई पानी चाहियो","मलाई पानी चाहियो, कृपया।"],suction:["मलाई सक्सन चाहियो","मलाई सक्सन चाहियो, कृपया।"],
         position:["मेरो स्थिति बदल्नुहोस्","कृपया मेरो स्थिति बदल्नुहोस्।"],hot:["मलाई गर्मी भएको छ","मलाई गर्मी भएको छ।"],
-        cold:["मलाई जाडो भएको छ","मलाई जाडो भएको छ।"],yes:["हो","हो।"],no:["होइन","होइन।"],talk:["म कुरा गर्न चाहन्छु","म कसैसँग कुरा गर्न चाहन्छु।"],eat:["म खान चाहन्छु", "मलाई भोक लागेको छ। म खान चाहन्छु, कृपया।"],toilet:["मलाई शौचालय जानु छ", "मलाई शौचालय जानु छ, कृपया।"],family:["मेरो परिवारलाई फोन गर्नुहोस्", "कृपया मेरो परिवारलाई फोन गर्नुहोस्।"],fear:["मलाई डर लागेको छ", "मलाई डर लागेको छ। कृपया मेरो साथमा बस्नुहोस्।"],thirst:["मलाई तिर्खा लागेको छ", "मलाई तिर्खा लागेको छ। मलाई केही पिउनु छ, कृपया।"]},
+        cold:["मलाई जाडो भएको छ","मलाई जाडो भएको छ।"],yes:["हो","हो।"],no:["होइन","होइन।"],talk:["म कुरा गर्न चाहन्छु","म कसैसँग कुरा गर्न चाहन्छु।"],eat:["म खान चाहन्छु", "मलाई भोक लागेको छ। म खान चाहन्छु, कृपया।"],toilet:["मलाई शौचालय जानु छ", "मलाई शौचालय जानु छ, कृपया।"],family:["मेरो परिवारलाई फोन गर्नुहोस्", "कृपया मेरो परिवारलाई फोन गर्नुहोस्।"],fear:["मलाई डर लागेको छ", "मलाई डर लागेको छ। कृपया मेरो साथमा बस्नुहोस्।"],thirst:["मलाई तिर्खा लागेको छ", "मलाई तिर्खा लागेको छ। मलाई केही पिउनु छ, कृपया।"],wudu:["म वुजु गर्न चाहन्छु","कृपया, म वुजु गर्न चाहन्छु।"],prayer:["म नमाज पढ्न चाहन्छु","कृपया, म नमाज पढ्न चाहन्छु।"]},
       sign:{pain:"मलाई दुखेको छ।",doctor:"मलाई डाक्टर चाहियो।",medicine:"मलाई औषधि चाहियो।",water:"मलाई पानी चाहियो।",toilet:"मलाई शौचालय जानुपर्छ।",yes:"हो।",no:"होइन।",dontUnderstand:"मैले बुझिनँ।",thankyou:"धन्यवाद।",help:"मलाई मद्दत चाहियो।",write:"कृपया लेखिदिनुहोस्।",deaf:"म बहिरो छु / कम सुन्छु।",
         slow:"कृपया मेरो अगाडि हेरेर बिस्तारै बोल्नुहोस्।",interpreter:"मलाई साङ्केतिक भाषा दोभासे चाहियो।"},
       visual:{eye:"मेरो आँखा दुखेको छ।",ear:"मेरो कान दुखेको छ।",throat:"मेरो घाँटी दुखेको छ।",neck:"मेरो गर्दन दुखेको छ।",shoulder:"मेरो काँध दुखेको छ।",hand:"मेरो हात दुखेको छ।",foot:"मेरो खुट्टा दुखेको छ।",tooth:"मेरो दाँत दुखेको छ।",head:"मेरो टाउको दुखेको छ।",chest:"मेरो छाती दुखेको छ।",abdomen:"मेरो पेट दुखेको छ।",back:"मेरो ढाड दुखेको छ।",
-        arm:"मेरो पाखुरा दुखेको छ।",leg:"मेरो खुट्टा दुखेको छ।",toilet:"मलाई शौचालय जानुपर्छ।",sleep:"म आराम / सुत्न चाहन्छु।"}},
+        arm:"मेरो पाखुरा दुखेको छ।",leg:"मेरो खुट्टा दुखेको छ।",toilet:"मलाई शौचालय जानुपर्छ।",sleep:"म आराम / सुत्न चाहन्छु।",wudu:"कृपया, म वुजु गर्न चाहन्छु।",prayer:"कृपया, म नमाज पढ्न चाहन्छु।"}},
     fil:{tag:"Pandaigdigang Komunikasyong Medikal",back:"Bumalik",language:"Wika",chooseLang:"Piliin ang wika ng interface",
       safetyT:"Kaligtasang klinikal",safety:"Unahin ang katumpakan sa mga gamot, dosis, allergy at tagubiling medikal. Huwag umasa lamang sa app na ito para sa mahahalagang desisyong klinikal — kumpirmahin sa tao.",
       liveSub:"Real-time na pagsasalin ng boses sa maraming wika",signSub:"Sign language at komunikasyon sa mga bingi",
@@ -2681,11 +2781,11 @@
       icu:{nurse:["Tawagin ang nurse", "Pakitawag po ang nurse."],doctor:["Tawagin ang doktor", "Pakitawag po ang doktor."],medicine:["Kailangan ko ang gamot ko", "Pakibigay po ang gamot ko."],nausea:["Nasusuka ako", "Nasusuka ako. Baka sumuka ako."],blanket:["Kailangan ko ng kumot", "Pakibigay po ng kumot."],pillow:["Ayusin ang unan ko", "Pakiayos po ang unan ko."],situp:["Tulungan akong umupo", "Pakitulungan po akong umupo."],mouthcare:["Linisin ang bibig ko", "Pakilinis po ang bibig ko."],breathing:["Hirap sa paghinga","Nahihirapan akong huminga. Tulungan ninyo ako agad, pakiusap."],pain:["May masakit sa akin","May masakit sa akin."],
         water:["Kailangan ko ng tubig","Kailangan ko ng tubig, pakiusap."],suction:["Kailangan ko ng suction","Kailangan ko ng suction, pakiusap."],
         position:["Baguhin ang posisyon ko","Baguhin ninyo ang posisyon ko, pakiusap."],hot:["Mainit ang pakiramdam ko","Mainit ang pakiramdam ko."],
-        cold:["Nilalamig ako","Nilalamig ako."],yes:["Oo","Oo."],no:["Hindi","Hindi."],talk:["Gusto kong makipag-usap","Gusto kong makipag-usap sa isang tao."],eat:["Gusto kong kumain", "Nagugutom ako. Gusto kong kumain, pakiusap."],toilet:["Kailangan kong magbanyo", "Kailangan kong magbanyo, please."],family:["Tawagan ang pamilya ko", "Pakitawagan ang pamilya ko."],fear:["Natatakot ako", "Natatakot ako. Pakisamahan mo ako, please."],thirst:["Nauuhaw ako", "Nauuhaw ako. Kailangan kong uminom, please."]},
+        cold:["Nilalamig ako","Nilalamig ako."],yes:["Oo","Oo."],no:["Hindi","Hindi."],talk:["Gusto kong makipag-usap","Gusto kong makipag-usap sa isang tao."],eat:["Gusto kong kumain", "Nagugutom ako. Gusto kong kumain, pakiusap."],toilet:["Kailangan kong magbanyo", "Kailangan kong magbanyo, please."],family:["Tawagan ang pamilya ko", "Pakitawagan ang pamilya ko."],fear:["Natatakot ako", "Natatakot ako. Pakisamahan mo ako, please."],thirst:["Nauuhaw ako", "Nauuhaw ako. Kailangan kong uminom, please."],wudu:["Gusto kong mag-wudu","Gusto ko pong mag-wudu (ablution)."],prayer:["Gusto kong magdasal","Gusto ko pong magdasal."]},
       sign:{pain:"Masakit po.",doctor:"Kailangan ko ng doktor.",medicine:"Kailangan ko ng gamot.",water:"Kailangan ko ng tubig.",toilet:"Kailangan kong magbanyo.",yes:"Oo.",no:"Hindi.",dontUnderstand:"Hindi ko po naiintindihan.",thankyou:"Salamat po.",help:"Kailangan ko ng tulong.",write:"Pakisulat po.",deaf:"Bingi ako / mahina ang pandinig ko.",
         slow:"Pakiharap po sa akin at magsalita nang dahan-dahan.",interpreter:"Kailangan ko ng sign-language interpreter."},
       visual:{eye:"Masakit ang mata ko.",ear:"Masakit ang tainga ko.",throat:"Masakit ang lalamunan ko.",neck:"Masakit ang leeg ko.",shoulder:"Masakit ang balikat ko.",hand:"Masakit ang kamay ko.",foot:"Masakit ang paa ko.",tooth:"Masakit ang ngipin ko.",head:"Masakit ang ulo ko.",chest:"Masakit ang dibdib ko.",abdomen:"Masakit ang tiyan ko.",back:"Masakit ang likod ko.",
-        arm:"Masakit ang braso ko.",leg:"Masakit ang binti ko.",toilet:"Kailangan kong magbanyo.",sleep:"Gusto kong magpahinga / matulog."}},
+        arm:"Masakit ang braso ko.",leg:"Masakit ang binti ko.",toilet:"Kailangan kong magbanyo.",sleep:"Gusto kong magpahinga / matulog.",wudu:"Gusto ko pong mag-wudu (ablution).",prayer:"Gusto ko pong magdasal."}},
     pt:{tag:"Comunicação Médica Universal",back:"Voltar",language:"Idioma",chooseLang:"Escolher o idioma da interface",
       safetyT:"Segurança clínica",safety:"Precisão primeiro nos medicamentos, doses, alergias e instruções médicas. Não confie apenas nesta aplicação para decisões clínicas críticas — confirme com uma pessoa.",
       liveSub:"Tradução de voz multilingue em tempo real",signSub:"Língua gestual e comunicação com pessoas surdas",
@@ -2700,11 +2800,11 @@
       icu:{nurse:["Chamar a enfermagem", "Chame a enfermagem, por favor."],doctor:["Chamar o médico", "Chame o médico, por favor."],medicine:["Preciso do meu medicamento", "Preciso do meu medicamento, por favor."],nausea:["Estou enjoado", "Estou enjoado. Posso vomitar."],blanket:["Preciso de um cobertor", "Preciso de um cobertor, por favor."],pillow:["Ajustar a minha almofada", "Ajuste a minha almofada, por favor."],situp:["Ajude-me a sentar", "Ajude-me a sentar, por favor."],mouthcare:["Limpar a minha boca", "Limpe a minha boca, por favor."],breathing:["Dificuldade em respirar","Tenho dificuldade em respirar. Ajudem-me já, por favor."],pain:["Tenho dor","Tenho dor."],
         water:["Preciso de água","Preciso de água, por favor."],suction:["Preciso de aspiração","Preciso de aspiração, por favor."],
         position:["Mudar a minha posição","Mudem a minha posição, por favor."],hot:["Tenho calor","Tenho calor."],
-        cold:["Tenho frio","Tenho frio."],yes:["Sim","Sim."],no:["Não","Não."],talk:["Quero falar","Quero falar com alguém."],eat:["Quero comer", "Tenho fome. Quero comer, por favor."],toilet:["Preciso de ir à casa de banho", "Preciso de ir à casa de banho, por favor."],family:["Ligar à minha família", "Liguem à minha família, por favor."],fear:["Tenho medo", "Tenho medo. Fique comigo, por favor."],thirst:["Tenho sede", "Tenho sede. Preciso de beber alguma coisa, por favor."]},
+        cold:["Tenho frio","Tenho frio."],yes:["Sim","Sim."],no:["Não","Não."],talk:["Quero falar","Quero falar com alguém."],eat:["Quero comer", "Tenho fome. Quero comer, por favor."],toilet:["Preciso de ir à casa de banho", "Preciso de ir à casa de banho, por favor."],family:["Ligar à minha família", "Liguem à minha família, por favor."],fear:["Tenho medo", "Tenho medo. Fique comigo, por favor."],thirst:["Tenho sede", "Tenho sede. Preciso de beber alguma coisa, por favor."],wudu:["Quero fazer a ablução","Quero fazer a ablução (wudu), por favor."],prayer:["Quero rezar","Quero rezar, por favor."]},
       sign:{pain:"Tenho dor.",doctor:"Preciso de um médico.",medicine:"Preciso de medicamento.",water:"Preciso de água.",toilet:"Preciso de ir à casa de banho.",yes:"Sim.",no:"Não.",dontUnderstand:"Não percebo.",thankyou:"Obrigado.",help:"Preciso de ajuda.",write:"Escreva, por favor.",deaf:"Sou surdo / tenho perda auditiva.",
         slow:"Olhe para mim e fale devagar, por favor.",interpreter:"Preciso de um intérprete de língua gestual."},
       visual:{eye:"Dói-me o olho.",ear:"Dói-me o ouvido.",throat:"Dói-me a garganta.",neck:"Dói-me o pescoço.",shoulder:"Dói-me o ombro.",hand:"Dói-me a mão.",foot:"Dói-me o pé.",tooth:"Dói-me o dente.",head:"Dói-me a cabeça.",chest:"Dói-me o peito.",abdomen:"Dói-me o abdómen.",back:"Dói-me as costas.",
-        arm:"Dói-me o braço.",leg:"Dói-me a perna.",toilet:"Preciso de ir à casa de banho.",sleep:"Quero descansar / dormir."}}
+        arm:"Dói-me o braço.",leg:"Dói-me a perna.",toilet:"Preciso de ir à casa de banho.",sleep:"Quero descansar / dormir.",wudu:"Quero fazer a ablução (wudu), por favor.",prayer:"Quero rezar, por favor."}}
   };
   function med(){ return MED[langA.code] || MED.en; }
   function medOf(lang){ return MED[lang.code] || MED.en; }
@@ -2772,7 +2872,8 @@
     visual:[["head","head"],["eye","head"],["ear","ear"],["throat","head"],
             ["neck","head"],["shoulder","arm"],["chest","chest"],["abdomen","abdomen"],
             ["back","back"],["arm","arm"],["hand","hand"],["leg","leg"],
-            ["foot","leg"],["tooth","head"],["toilet","toilet"],["sleep","moon"]]
+            ["foot","leg"],["tooth","head"],["toilet","toilet"],["sleep","moon"],
+            ["wudu","drop"],["prayer","hand"]]
   };
   /* Real photos for Visual / ICU / Sign tiles */
   var BOARD_PHOTOS = {
@@ -2781,7 +2882,8 @@
       chest:"assets/visual-chest.jpg",abdomen:"assets/visual-abdomen.jpg",
       back:"assets/visual-back.jpg",arm:"assets/visual-arm.jpg",hand:"assets/visual-hand.jpg",
       leg:"assets/visual-leg.jpg",foot:"assets/visual-foot.jpg",tooth:"assets/visual-tooth.jpg",
-      toilet:"assets/visual-toilet.jpg",sleep:"assets/visual-sleep.jpg"},
+      toilet:"assets/visual-toilet.jpg",sleep:"assets/visual-sleep.jpg",
+      wudu:"assets/visual-wudu.jpg",prayer:"assets/visual-prayer.jpg"},
     sign:{help:"assets/sign-help.jpg",pain:"assets/sign-pain.jpg",doctor:"assets/sign-doctor.jpg",
       medicine:"assets/sign-medicine.jpg",water:"assets/sign-water.jpg",toilet:"assets/sign-toilet.jpg",
       yes:"assets/sign-yes.jpg",no:"assets/sign-no.jpg",dontUnderstand:"assets/sign-dontunderstand.jpg",
@@ -2802,7 +2904,8 @@
     family:"assets/icu-family.jpg",fear:"assets/icu-fear.jpg",thirst:"assets/icu-thirst.jpg",
     nurse:"assets/icu-nurse.jpg",doctor:"assets/icu-doctor.jpg",medicine:"assets/icu-medicine.jpg",
     nausea:"assets/icu-nausea.jpg",blanket:"assets/icu-blanket.jpg",pillow:"assets/icu-pillow.jpg",
-    situp:"assets/icu-situp.jpg",mouthcare:"assets/icu-mouthcare.jpg"};
+    situp:"assets/icu-situp.jpg",mouthcare:"assets/icu-mouthcare.jpg",
+    wudu:"assets/icu-wudu.jpg",prayer:"assets/icu-prayer.jpg"};
   function tilePhoto(src){
     return '<img class="tile-img" src="' + src + '" alt="" loading="lazy" decoding="async">';
   }
@@ -3231,6 +3334,8 @@
     tile("talk", "message", "");
     tile("fear", "alert", "urgent");
     tile("family", "message", "");
+    tile("wudu", "drop", "");
+    tile("prayer", "hand", "");
     if (!icuSel) setDisplay($("icuSelected"), med().icuPlace, null, null, false);
     else setDisplay($("icuSelected"), med().icu[icuSel.id][0],
                     medOf(speakLangObj()).icu[icuSel.id][1], speakLangObj(), false);
