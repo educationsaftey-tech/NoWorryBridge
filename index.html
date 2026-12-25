@@ -390,9 +390,10 @@
   /* Home fills one page: hero + four large boxes (2x2) + safety, no scrolling.
      The boxes stretch to take every bit of the available height. */
   #homeScreen{overflow:hidden; gap:8px; padding-bottom:2px}
-  #devCredit{flex:none; margin:0; text-align:center; direction:ltr; white-space:nowrap;
-    font-size:clamp(17px,5vw,21px); font-weight:900; line-height:1.3; color:#ffffff; letter-spacing:.01em}
-  #devCredit span{color:#19d3c5}
+  #devCredit{flex:none; align-self:center; margin:0; text-align:center; direction:ltr; white-space:nowrap;
+    font-size:13.5px; font-weight:700; line-height:1.35; color:var(--muted);
+    background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 16px}
+  #devCredit span{color:#19d3c5; font-weight:900}
   .hero{width:100%; flex:0 1 21dvh; min-height:84px;
     background:linear-gradient(135deg,#07294f,#04182f)}
   .hero img{height:100%; aspect-ratio:auto; object-fit:contain; object-position:center}
@@ -639,10 +640,10 @@
   </header>
 
   <section id="homeScreen" class="screen">
-    <p id="devCredit">Developed by <span>Ashraf Heikal</span></p>
     <div class="hero">
       <img src="assets/no-worry-bridge.jpg" alt="No Worry Bridge — doctor and patient communicating by phone. Every Patient Deserves to Be Heard. Developed by Ashraf Heikal">
     </div>
+    <p id="devCredit">Developed by <span>Ashraf Heikal</span></p>
     <nav id="moduleList" aria-label="No Worry Bridge"></nav>
     <div class="safety" role="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></svg>
