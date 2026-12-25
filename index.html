@@ -390,6 +390,9 @@
   /* Home fills one page: hero + four large boxes (2x2) + safety, no scrolling.
      The boxes stretch to take every bit of the available height. */
   #homeScreen{overflow:hidden; gap:8px; padding-bottom:2px}
+  #devCredit{flex:none; margin:0; text-align:center; direction:ltr; white-space:nowrap;
+    font-size:clamp(17px,5vw,21px); font-weight:900; line-height:1.3; color:#ffffff; letter-spacing:.01em}
+  #devCredit span{color:#19d3c5}
   .hero{width:100%; flex:0 1 21dvh; min-height:84px;
     background:linear-gradient(135deg,#07294f,#04182f)}
   .hero img{height:100%; aspect-ratio:auto; object-fit:contain; object-position:center}
@@ -636,6 +639,7 @@
   </header>
 
   <section id="homeScreen" class="screen">
+    <p id="devCredit">Developed by <span>Ashraf Heikal</span></p>
     <div class="hero">
       <img src="assets/no-worry-bridge.jpg" alt="No Worry Bridge — doctor and patient communicating by phone. Every Patient Deserves to Be Heard. Developed by Ashraf Heikal">
     </div>
