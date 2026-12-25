@@ -374,17 +374,10 @@
   .module{display:flex; flex-direction:column; align-items:flex-start; gap:7px; width:100%; min-width:0; text-align:start; cursor:pointer;
     background:var(--card); border:1.5px solid var(--line); border-radius:18px; padding:13px 14px;
     color:var(--ink); font-family:inherit; min-height:118px}
-  .module.family{grid-column:1/-1; flex-direction:row; align-items:center; min-height:74px;
-    border-color:#19d3c5; background:#0a2536}
-  .module.family .micon{background:#0d3a3a; color:#19d3c5}
-  .module.family h2{font-size:21px}
   .module:active{transform:scale(.99)}
   .module .num{color:var(--a); font-weight:900; font-size:13px; direction:ltr; order:2}
   .module .micon{order:1}
   .module .mtext{order:3}
-  .module.family .num{order:3}
-  .module.family .micon{order:1}
-  .module.family .mtext{order:2}
   .module .mtext{flex:1; min-width:0}
   .module h2{margin:0; font-size:17.5px; font-weight:900; line-height:1.3; direction:ltr; text-align:start; overflow-wrap:anywhere}
   html[dir="rtl"] .module h2{text-align:right}
@@ -394,7 +387,7 @@
   .module .micon svg{width:25px; height:25px}
   .module.icu{border-color:var(--b); background:#0c2231}
   .module.icu .micon{background:var(--b-soft); color:var(--b)}
-  /* Home fills one page: hero + all five boxes + safety, no scrolling.
+  /* Home fills one page: hero + four large boxes (2x2) + safety, no scrolling.
      The boxes stretch to take every bit of the available height. */
   #homeScreen{overflow:hidden; gap:8px; padding-bottom:2px}
   .hero{width:100%; flex:0 1 21dvh; min-height:84px;
@@ -402,45 +395,40 @@
   .hero img{height:100%; aspect-ratio:auto; object-fit:contain; object-position:center}
   #homeScreen .safety{width:100%; padding:8px 12px}
   #homeScreen .safety p{font-size:12px; line-height:1.45}
-  #moduleList{width:100%; flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,.78fr) minmax(0,.62fr)}
-  .module.eye{grid-column:1/-1; flex-direction:row; align-items:center; border-color:#19d3c5; background:#0a2536}
-  .module.eye .num{order:3} .module.eye .micon{order:1} .module.eye .mtext{order:2}
-  .module.eye h2{font-size:20px}
-  .module.eye .micon{background:#0d3a3a; color:#19d3c5}
-  .module{min-height:0; height:100%; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; padding:8px 12px; overflow:hidden}
+  #moduleList{width:100%; flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .module{min-height:0; height:100%; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:11px; padding:14px 12px; overflow:hidden}
+  .module .mtext{flex:none; text-align:center}
+  .module h2, html[dir="rtl"] .module h2{text-align:center}
   .module .micon{order:1}
   .module .mtext{order:2}
   .module{position:relative}
   .module .num{position:absolute; top:7px; inset-inline-end:10px}
-  .module.family{min-height:0}
-  .module .micon{width:32px; height:32px; border-radius:10px}
-  .module .micon svg{width:19px; height:19px}
-  .module h2{font-size:16.5px}
-  .module p{font-size:11.5px; line-height:1.38; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .module .micon{width:56px; height:56px; border-radius:17px}
+  .module .micon svg{width:31px; height:31px}
+  .module h2{font-size:20px}
+  .module p{font-size:13px; line-height:1.45; margin-top:5px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
   @media (max-width:600px){
     .hero{flex-basis:13.5dvh; min-height:56px}
     #homeScreen .safety{padding:8px 11px}
     #homeScreen .safety p{font-size:11.5px; line-height:1.4}
-    .module{gap:7px; padding:7px 9px}
-    .module .micon{width:28px; height:28px; border-radius:9px}
-    .module .micon svg{width:17px; height:17px}
+    .module{gap:9px; padding:12px 9px}
+    .module .micon{width:50px; height:50px; border-radius:15px}
+    .module .micon svg{width:28px; height:28px}
     .module h2{white-space:nowrap}
     .module p{-webkit-line-clamp:3}
     .module .num{font-size:11.5px; line-height:1.25}
-    .module h2{font-size:15.5px}
-    .module p{font-size:10.5px; line-height:1.35}
-    .module.family h2,.module.eye h2{font-size:19px}
-  }
+    .module h2{font-size:18px}
+    .module p{font-size:12px; line-height:1.42}
+    }
   @media (max-height:700px){
     .hero{flex-basis:15dvh; min-height:62px}
     #homeScreen .safety{padding:7px 11px}
     #homeScreen .safety p{font-size:11px; line-height:1.35}
-    .module{gap:3px; padding:8px 11px}
-    .module .micon{width:32px; height:32px; border-radius:10px}
-    .module .micon svg{width:19px; height:19px}
-    .module h2{font-size:16px}
-    .module.family h2{font-size:19px}
-  }
+    .module{gap:7px; padding:10px 11px}
+    .module .micon{width:42px; height:42px; border-radius:13px}
+    .module .micon svg{width:24px; height:24px}
+    .module h2{font-size:17.5px}
+    }
   .screen-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none}
   .screen-head h2{margin:0; font-size:20px; font-weight:900; line-height:1.3}
   .screen-head h2 .num{color:var(--a); direction:ltr}
@@ -597,32 +585,6 @@
   #flashOverlay.go{animation:flashGo .9s ease-out}
   @keyframes flashGo{0%{opacity:0}18%{opacity:.92}36%{opacity:0}54%{opacity:.92}72%{opacity:0}100%{opacity:0}}
   @media (prefers-reduced-motion: reduce){ #flashOverlay.go{animation:none; opacity:.35} }
-  /* FamilyBridge */
-  .fam-langs{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:none}
-  .fam-langs label{display:flex; flex-direction:column; gap:6px; font-size:13.5px; font-weight:800; color:var(--muted)}
-  .fam-langs select{min-height:52px; width:100%; border:1.5px solid var(--line); border-radius:14px;
-    background:var(--card); color:var(--ink); font-family:inherit; font-size:16px; font-weight:800; padding:6px 10px}
-  #famInput{width:100%; min-height:92px; resize:vertical; border:1.5px solid var(--line); border-radius:15px;
-    background:var(--card); color:var(--ink); font-family:inherit; font-size:18px; font-weight:600; line-height:1.55; padding:11px 13px; flex:none}
-  #famExamples{display:flex; flex-wrap:wrap; gap:7px; flex:none}
-  #famExamples button{min-height:40px; border:1.5px solid var(--line); border-radius:999px; background:var(--card);
-    color:var(--ink); font-family:inherit; font-size:13.5px; font-weight:800; padding:4px 13px; cursor:pointer; direction:ltr}
-  #famExplain{min-height:58px; border:0; border-radius:16px; cursor:pointer; color:#fff; flex:none;
-    background:linear-gradient(135deg,#1b7fd4,#0a8a6a); box-shadow:0 10px 24px rgba(20,120,200,.35);
-    font-family:inherit; font-size:18px; font-weight:900; padding:8px 14px}
-  #famExplain:disabled{opacity:.45; box-shadow:none}
-  #famStatus{margin:0; text-align:center; color:var(--muted); font-size:14.5px; font-weight:800; line-height:1.55; flex:none}
-  #famStatus.err{color:var(--danger)}
-  #famStatus:empty{display:none}
-  .fam-card{background:var(--card); border:1.5px solid var(--b); border-radius:17px; padding:13px 15px; box-shadow:var(--shadow)}
-  .fam-card .fam-term{font-size:13px; font-weight:900; color:var(--muted); line-height:1.5; overflow-wrap:anywhere}
-  .fam-card .fam-plain{font-size:clamp(20px,5.6vw,26px); font-weight:800; line-height:1.55; overflow-wrap:anywhere; margin-top:3px}
-  .fam-card .fam-speak{margin-top:11px; width:100%; min-height:48px; border:2px solid var(--b); border-radius:12px; cursor:pointer;
-    background:var(--b-soft); color:var(--b); font-family:inherit; font-size:15.5px; font-weight:900;
-    display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 14px}
-  .fam-card .fam-speak svg{width:19px; height:19px; flex:none}
-  #famResult{display:flex; flex-direction:column; gap:10px}
-  #famResult:empty{display:none}
   /* Language sheet */
   .lang-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px}
   .lang-grid button{min-height:60px; border:1.5px solid var(--line); border-radius:15px; background:var(--card);
@@ -642,128 +604,15 @@
     #icuAlert b{font-size:16px}
   }
   @media (max-width:400px){
-    .module{min-height:0; padding:7px 9px; gap:7px}
-    .module .micon{width:38px; height:38px; border-radius:11px}
-    .module .micon svg{width:21px; height:21px}
+    .module{min-height:0; padding:11px 8px; gap:8px}
+    .module .micon{width:46px; height:46px; border-radius:14px}
+    .module .micon svg{width:26px; height:26px}
     .module p{font-size:11.5px}
-    .module h2{font-size:15.5px}
-    .module.family h2{font-size:19px}
-    .hero,#moduleList,#homeScreen .safety{width:100%}
+    .module h2{font-size:17px}
+      .hero,#moduleList,#homeScreen .safety{width:100%}
     .icu-tile{min-height:108px; font-size:17px}
     .board-tile{font-size:15px; min-height:88px}
     #tagline{display:none}
-  }
-  /* ===== EyeBridge — experimental eye-gaze control ===== */
-  #eyeScreen{overflow:hidden; gap:8px}
-  #eyeDisclaimer{margin:0; background:var(--amber-soft); border:1.5px solid var(--amber); border-radius:14px;
-    padding:8px 12px; font-size:12.5px; font-weight:700; line-height:1.55; flex:none}
-  #eyeDisclaimer b{color:var(--amber)}
-  #eyeBar{display:flex; gap:9px; align-items:stretch; flex:none}
-  #eyeStage{position:relative; width:118px; flex:none; aspect-ratio:4/3; border-radius:13px; overflow:hidden; background:#000; border:1.5px solid var(--line)}
-  #eyeStage[hidden]{display:none}
-  #eyeVideo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
-  #eyeControls{flex:1; min-width:0; display:flex; flex-direction:column; gap:7px}
-  #eyeStatus{margin:0; font-size:14px; font-weight:800; line-height:1.45; color:var(--muted)}
-  #eyeStatus.err{color:var(--danger)}
-  #eyeStatus.ok{color:var(--b)}
-  .eye-btns{display:flex; gap:8px}
-  .eye-btns button{flex:1; min-height:48px; border-radius:13px; cursor:pointer; font-family:inherit;
-    font-size:15px; font-weight:900; padding:5px 8px; line-height:1.3}
-  #eyeStartBtn{border:0; color:#fff; background:linear-gradient(135deg,#1b7fd4,#0a8a6a)}
-  #eyeStartBtn.on{background:var(--danger-soft); color:var(--danger); border:2px solid var(--danger)}
-  #eyeCalibBtn{border:2px solid var(--a); background:var(--a-soft); color:var(--ink)}
-  .eye-btns button:disabled{opacity:.45}
-  #eyeGrid{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px;
-    flex:1 1 auto; min-height:0}
-  #eyeNav{display:flex; gap:10px; flex:none; align-items:stretch}
-  #eyeNav[hidden]{display:none}
-  .eye-nav-btn{position:relative; flex:1; min-height:74px; border-radius:18px; cursor:pointer;
-    border:2.5px solid #19d3c5; background:#0a2536; color:var(--ink); font-family:inherit;
-    font-size:clamp(22px,6.5vw,30px); font-weight:900; display:flex; align-items:center;
-    justify-content:center; gap:10px; padding:8px}
-  .eye-nav-btn svg{width:34px; height:34px; color:#19d3c5; flex:none}
-  .eye-nav-btn.gazing{box-shadow:0 0 0 4px #19d3c5}
-  .eye-nav-btn .dwell-ring{display:none}
-  .eye-nav-btn.gazing .dwell-ring{display:block}
-  #eyePageInd{align-self:center; color:var(--muted); font-size:15px; font-weight:900; direction:ltr; min-width:38px; text-align:center}
-  #eyeDebug{margin:0; flex:none; direction:ltr; text-align:center; color:#19d3c5;
-    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; font-weight:700;
-    line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  #eyeDebug[hidden]{display:none}
-  /* Tiles on screen: hide every other text so the 4 images fill the screen.
-     Only Back (top), the slim status/debug line and Next/Back stay. */
-  body.eye-focus main{padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-  body.eye-focus .brand, body.eye-focus #uiLangBtn{display:none}
-  body.eye-focus #topbar{grid-template-columns:auto 1fr; padding:0}
-  body.eye-focus #eyeScreen{gap:6px; padding-bottom:0}
-  body.eye-focus #eyeScreen .screen-head,
-  body.eye-focus #eyeScreen .speak-row,
-  body.eye-focus #eyeDisclaimer{display:none}
-  body.eye-focus #eyeStage{width:76px}
-  body.eye-focus #eyeStatus{font-size:13px}
-  body.eye-focus .eye-btns button{min-height:42px; font-size:14px}
-  body.eye-focus .eye-tile .eye-label{font-size:clamp(22px,6.4vw,30px)}
-  #eyeGrid[hidden]{display:none}
-  .eye-tile{position:relative; border-radius:20px; background:var(--card2); border:2px solid var(--line);
-    color:var(--ink); font-family:inherit; cursor:pointer; padding:0; overflow:hidden;
-    display:flex; flex-direction:column; min-height:0; text-align:center}
-  .eye-tile:active{transform:scale(.99)}
-  .eye-tile .tile-img{flex:1 1 auto; min-height:0; height:auto}
-  .eye-tile .eye-label{display:block; padding:9px 8px 11px; font-size:clamp(19px,5.6vw,26px); font-weight:900; line-height:1.3}
-  .eye-tile.nav{align-items:center; justify-content:center; gap:8px; padding:12px}
-  .eye-tile.nav svg{width:46px; height:46px; color:#19d3c5}
-  .eye-tile.nav .eye-label{padding:0}
-  .eye-tile.danger{border-color:var(--danger); background:#2a1719}
-  .eye-tile.gazing{border-color:#19d3c5; box-shadow:0 0 0 3px #19d3c5}
-  .dwell-ring{position:absolute; top:9px; inset-inline-end:9px; width:58px; height:58px; border-radius:50%;
-    box-shadow:0 0 0 3px rgba(4,10,20,.65);
-    display:none; pointer-events:none;
-    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
-            mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px))}
-  .eye-tile.gazing .dwell-ring, .eye-confirm-btn.gazing .dwell-ring{display:block}
-  #eyeConfirm{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px}
-  #eyeConfirm[hidden]{display:none}
-  #eyeConfirmBox{background:var(--card); border:2px solid var(--amber); border-radius:18px; padding:14px 16px;
-    text-align:center; flex:none}
-  #eyeConfirmQ{margin:0; color:var(--muted); font-size:16px; font-weight:800; line-height:1.45}
-  #eyeConfirmSay{margin:3px 0 0; font-size:clamp(28px,8vw,42px); font-weight:900; line-height:1.35; overflow-wrap:anywhere}
-  .eye-confirm-btns{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1 1 auto; min-height:0}
-  .eye-confirm-btn{position:relative; border-radius:22px; cursor:pointer; font-family:inherit; color:#fff;
-    font-size:clamp(30px,9vw,46px); font-weight:900; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:8px; min-height:0}
-  .eye-confirm-btn svg{width:54px; height:54px}
-  #eyeYesBtn{border:3px solid var(--b); background:#0d332a}
-  #eyeNoBtn{border:3px solid var(--danger); background:#3d1a17}
-  .eye-confirm-btn.gazing{box-shadow:0 0 0 4px #19d3c5}
-  #eyeSent{background:#0d332a; border:2px solid var(--b); border-radius:16px; padding:12px 15px;
-    text-align:center; font-size:clamp(20px,6vw,28px); font-weight:900; line-height:1.4; flex:none}
-  #eyeSent[hidden]{display:none}
-  #gazeDot{position:fixed; width:36px; height:36px; border-radius:50%; z-index:96; pointer-events:none;
-    border:4px solid #19d3c5; background:rgba(25,211,197,.30);
-    box-shadow:0 0 0 3px rgba(255,255,255,.85), 0 2px 10px rgba(0,0,0,.5);
-    transform:translate(-50%,-50%); display:none}
-  #eyeCalib{position:fixed; inset:0; z-index:85; background:rgba(4,10,20,.96); display:flex;
-    flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:22px; text-align:center}
-  #eyeCalib[hidden]{display:none}
-  #eyeCalibText{position:absolute; top:9dvh; left:22px; right:22px; margin:0 auto; font-size:clamp(21px,6vw,30px); font-weight:900; line-height:1.45; max-width:520px}
-  #eyeCalibStep{position:absolute; top:calc(9dvh + 86px); left:0; right:0; color:var(--muted); font-size:15px; font-weight:800; direction:ltr}
-  #eyeCalibTarget{position:absolute; width:54px; height:54px; border-radius:50%; border:4px solid #19d3c5;
-    background:rgba(25,211,197,.25); transform:translate(-50%,-50%); transition:left .35s, top .35s}
-  #eyeCalibTarget::after{content:""; position:absolute; inset:19px; border-radius:50%; background:#19d3c5}
-  #eyeCalibCancel{min-height:50px; border:2px solid var(--line); border-radius:13px; background:var(--card);
-    color:var(--ink); font-family:inherit; font-size:16px; font-weight:900; padding:6px 22px; cursor:pointer; margin-top:auto}
-  @media (max-width:600px){
-    #eyeScreen{gap:7px}
-    #eyeSubtitle{font-size:12.5px}
-    #eyeDisclaimer{font-size:11.5px; line-height:1.45; padding:7px 10px}
-    #eyeStatus{font-size:13px}
-    #eyeScreen .seg button{min-height:40px}
-  }
-  @media (max-height:700px){
-    #eyeDisclaimer{font-size:11.5px; padding:7px 10px}
-    #eyeStage{width:92px}
-    .eye-btns button{min-height:42px; font-size:14px}
-    .eye-tile .eye-label{font-size:19px; padding:7px 6px 9px}
   }
 </style>
 </head>
@@ -952,90 +801,8 @@
     <div class="board-grid" id="boardGrid"></div>
   </section>
 
-  <section id="eyeScreen" class="screen" hidden>
-    <div class="screen-head">
-      <div>
-        <h2><span class="num">05.</span> EyeBridge <span class="exp-badge" id="eyeExp">Experimental</span></h2>
-        <p id="eyeSubtitle">Eye-gaze control</p>
-      </div>
-    </div>
-    <div class="speak-row">
-      <span class="lbl2" id="eyeSpeakInLabel">Speak in</span>
-      <div class="seg">
-        <button id="eyeSpeakA" type="button"></button>
-        <button id="eyeSpeakB" type="button"></button>
-      </div>
-    </div>
-    <p id="eyeDisclaimer" role="note"></p>
-    <div id="eyeBar">
-      <div id="eyeStage" hidden>
-        <video id="eyeVideo" playsinline muted aria-label="Camera preview"></video>
-      </div>
-      <div id="eyeControls">
-        <p id="eyeStatus" role="status" aria-live="polite"></p>
-        <div class="eye-btns">
-          <button id="eyeStartBtn" type="button">Start eye control</button>
-          <button id="eyeCalibBtn" type="button">Calibrate</button>
-        </div>
-      </div>
-    </div>
-    <p id="eyeDebug" dir="ltr" hidden></p>
-    <div id="eyeSent" role="alert" hidden></div>
-    <div id="eyeGrid"></div>
-    <div id="eyeNav"></div>
-    <div id="eyeConfirm" hidden>
-      <div id="eyeConfirmBox">
-        <p id="eyeConfirmQ"></p>
-        <p id="eyeConfirmSay" dir="auto"></p>
-      </div>
-      <div class="eye-confirm-btns">
-        <button class="eye-confirm-btn" id="eyeYesBtn" type="button" data-eye="yes">
-          <span class="dwell-ring" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
-          <span id="eyeYesText">Yes</span>
-        </button>
-        <button class="eye-confirm-btn" id="eyeNoBtn" type="button" data-eye="no">
-          <span class="dwell-ring" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          <span id="eyeNoText">No</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <section id="familyScreen" class="screen" hidden>
-    <div class="screen-head">
-      <div>
-        <h2><span class="num">06.</span> FamilyBridge</h2>
-      </div>
-    </div>
-    <div class="fam-langs">
-      <label><span id="famFromLabel">Medical term in</span>
-        <select id="famFrom"></select>
-      </label>
-      <label><span id="famToLabel">Explain to the family in</span>
-        <select id="famTo"></select>
-      </label>
-    </div>
-    <textarea id="famInput" dir="auto" rows="3"></textarea>
-    <div id="famExamples"></div>
-    <button id="famExplain" type="button">Explain in plain language</button>
-    <p id="famStatus" role="status" aria-live="polite"></p>
-    <div id="famResult" aria-live="polite"></div>
-    <div class="safety" role="note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></svg>
-      <div><b id="famSafetyTitle">Clinical safety</b><p id="famSafetyText"></p></div>
-    </div>
-  </section>
 </main>
 <div id="flashOverlay" aria-hidden="true"></div>
-<div id="gazeDot" aria-hidden="true"></div>
-<div id="eyeCalib" hidden role="dialog" aria-modal="true">
-  <div id="eyeCalibTarget" aria-hidden="true"></div>
-  <p id="eyeCalibText"></p>
-  <div id="eyeCalibStep"></div>
-  <button id="eyeCalibCancel" type="button">Cancel</button>
-</div>
 
 
 <div id="backdrop" hidden>
@@ -1872,7 +1639,7 @@
   /* ---------- النطق — دايمًا بنفس اللغة المختارة للنص ----------
      Every spoken text uses the language selected for that text: the target
      language for a translation, the "Speak in" language in ICU Bridge, the
-     family language in FamilyBridge Listen, the other person's language on
+     the other person's language on
      the Visual/Sign boards. utterance.lang is always that language's BCP-47
      tag and the voice is matched to it — never the device/English default
      voice when another language is selected. */
@@ -3030,9 +2797,7 @@
     brain:'<path d="M9.5 4A3.5 3.5 0 0 0 6 7.5c-1.8.6-3 2.2-3 4.2 0 1.5.8 2.9 2 3.7A4 4 0 0 0 9.5 20c1.4 0 2.5-1.1 2.5-2.5v-11C12 5.1 10.9 4 9.5 4z"/><path d="M14.5 4A3.5 3.5 0 0 1 18 7.5c1.8.6 3 2.2 3 4.2 0 1.5-.8 2.9-2 3.7A4 4 0 0 1 14.5 20C13.1 20 12 18.9 12 17.5v-11C12 5.1 13.1 4 14.5 4z"/>',
     zap:'<path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5z"/>',
     home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>',
-    food:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11"/><path d="M17 3c-1.8 1.8-2.5 5-2.5 8H17v10M17 3v18"/>',
-    family:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.6"/><path d="M15.5 14.6a5 5 0 0 1 5 5.4"/>',
-    eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>'
+    food:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11"/><path d="M17 3c-1.8 1.8-2.5 5-2.5 8H17v10M17 3v18"/>'
   };
   function icon(name, cls){
     return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.message) + "</svg>";
@@ -3041,9 +2806,7 @@
     {id:"live", num:"01", name:"VoiceBridge Live", homeName:"VoiceBridge", sub:"liveSub", icon:"wave", cls:""},
     {id:"sign", num:"02", name:"SignBridge", sub:"signSub", icon:"hand", cls:""},
     {id:"icu", num:"03", name:"ICU Bridge", sub:"icuSub", icon:"image", cls:"icu"},
-    {id:"visual", num:"04", name:"VisualBridge", sub:"visualSub", icon:"grid", cls:""},
-    {id:"eye", num:"05", name:"EyeBridge", sub:"eyeSub", icon:"eye", cls:"eye"},
-    {id:"family", num:"06", name:"FamilyBridge", sub:null, icon:"family", cls:"family"}
+    {id:"visual", num:"04", name:"VisualBridge", sub:"visualSub", icon:"grid", cls:""}
   ];
   var BOARD_ITEMS = {
     sign:[["yes","check"],["no","x"],["thankyou","heart"],["help","help"],
@@ -3464,15 +3227,11 @@
   function showScreen(name){
     if (name !== "live" && state !== "idle") endConversation(null);
     if (name !== "board") stopSignCam();
-    if (name !== "eye" && eyeRunning) stopEyeCam();
     currentScreen = name;
-    document.body.classList.toggle("eye-focus", name === "eye");
     $("homeScreen").hidden = name !== "home";
     $("liveScreen").hidden = name !== "live";
     $("icuScreen").hidden = name !== "icu";
     $("boardScreen").hidden = name !== "board";
-    $("eyeScreen").hidden = name !== "eye";
-    $("familyScreen").hidden = name !== "family";
     $("backBtn").hidden = name === "home";
     $("backSpacer").style.display = name === "home" ? "" : "none";
     if (name === "live") fitSublabels();
@@ -3975,796 +3734,8 @@
     if (lastCamSay) speak(lastCamSay.say, lastCamSay.lang, function(){});
   });
   document.addEventListener("visibilitychange", function(){
-    if (document.hidden){ stopSignCam(); if (eyeRunning) stopEyeCam(); }
+    if (document.hidden){ stopSignCam(); }
   });
-  /* ===== EyeBridge — experimental eye-gaze control =====
-     Front camera + MediaPipe FaceMesh iris landmarks, on-device only.
-     The patient looks at one of six large tiles and holds the gaze for
-     about 1.5 seconds (progress ring), then confirms Yes / No the same way.
-     Touch works at all times as a fallback. This is an approximation from
-     a phone camera — not a medical eye tracker (e.g. Tobii) — so every
-     choice needs human confirmation. No video is recorded or sent; only
-     the recognition model is downloaded (first use needs internet). */
-  var EYE = {
-    en:{sub:"Eye-gaze control for patients who cannot move their hands",exp:"Experimental",
-      disclaimer:"Experimental — not a medical device and not as accurate as a Tobii eye tracker. Needs good light and the phone fixed in front of the patient. Staff must confirm every choice. No video leaves this device.",
-      start:"Start eye control",stop:"Stop eye control",calibrate:"Calibrate",cancel:"Cancel",
-      hint:"Look at a picture (or turn your head toward it) and hold for 1.5 seconds — or tap it.",
-      loading:"Loading the eye model…",looking:"Looking for your face… keep your eyes on the screen.",
-      noFace:"Face not seen — good light, phone fixed in front of the patient, about 30–60 cm away.",
-      denied:"Camera is blocked. Allow the camera in browser settings — or tap the pictures.",
-      fail:"Eye control could not start here (the model needs internet the first time). Tap the pictures instead.",
-      more:"More",backTile:"Back",confirmQ:"You chose — is this right?",
-      calibCenter:"Look at the circle in the centre",calibLeft:"Look at the circle on the left",
-      calibRight:"Look at the circle on the right",calibUp:"Look at the circle at the top",
-      calibDown:"Look at the circle at the bottom",calibDone:"Calibration done. Look at a picture for 1.5 seconds.",
-      calibFail:"Calibration needs the camera and a visible face. Touch still works."},
-    ar:{sub:"التحكم بالنظر للمريض اللي مش قادر يحرك إيديه",exp:"تجريبي",
-      disclaimer:"تجريبي — مش جهاز طبي ومش بدقة أجهزة تتبع العين الطبية زي Tobii. محتاج إضاءة كويسة والموبايل ثابت قدام المريض. الطاقم لازم يؤكد كل اختيار. مفيش فيديو بيخرج من الجهاز ده.",
-      start:"شغّل التحكم بالعين",stop:"أوقف التحكم بالعين",calibrate:"معايرة",cancel:"إلغاء",
-      hint:"بص على صورة (أو لف راسك ناحيتها) وثبّت نظرك ثانية ونص — أو اضغط عليها بإيدك.",
-      loading:"بيحمّل نموذج العين…",looking:"بدوّر على وشك… خلي عينيك على الشاشة.",
-      noFace:"الوش مش باين — إضاءة كويسة، والموبايل ثابت قدام المريض على بعد ٣٠–٦٠ سم.",
-      denied:"الكاميرا مقفولة. اسمح بالكاميرا من إعدادات المتصفح — أو اضغط على الصور.",
-      fail:"التحكم بالعين ما اشتغلش هنا (النموذج محتاج نت أول مرة). اضغط على الصور بدل كده.",
-      more:"المزيد",backTile:"رجوع",confirmQ:"اخترت ده — صح؟",
-      calibCenter:"بص على الدايرة اللي في النص",calibLeft:"بص على الدايرة اللي على الشمال",
-      calibRight:"بص على الدايرة اللي على اليمين",calibUp:"بص على الدايرة اللي فوق",
-      calibDown:"بص على الدايرة اللي تحت",calibDone:"المعايرة خلصت. بص على صورة ثانية ونص.",
-      calibFail:"المعايرة محتاجة الكاميرا ووش باين. اللمس شغال برضه."},
-    de:{sub:"Augensteuerung für Patienten, die ihre Hände nicht bewegen können",exp:"Experimentell",
-      disclaimer:"Experimentell — kein Medizinprodukt und nicht so genau wie ein Tobii-Eyetracker. Braucht gutes Licht und ein fest vor dem Patienten positioniertes Handy. Das Personal muss jede Auswahl bestätigen. Kein Video verlässt dieses Gerät.",
-      start:"Augensteuerung starten",stop:"Augensteuerung stoppen",calibrate:"Kalibrieren",cancel:"Abbrechen",
-      hint:"Sehen Sie ein Bild an und halten Sie den Blick 1,5 Sekunden — oder tippen Sie darauf.",
-      loading:"Augenmodell wird geladen…",looking:"Suche Ihr Gesicht… Augen auf dem Bildschirm lassen.",
-      noFace:"Gesicht nicht sichtbar — gutes Licht, Handy fest vor dem Patienten, ca. 30–60 cm entfernt.",
-      denied:"Kamera blockiert. Kamera in den Browser-Einstellungen erlauben — oder auf die Bilder tippen.",
-      fail:"Augensteuerung konnte hier nicht starten (Modell braucht beim ersten Mal Internet). Tippen Sie stattdessen auf die Bilder.",
-      more:"Mehr",backTile:"Zurück",confirmQ:"Sie haben gewählt — ist das richtig?",
-      calibCenter:"Sehen Sie den Kreis in der Mitte an",calibLeft:"Sehen Sie den Kreis links an",
-      calibRight:"Sehen Sie den Kreis rechts an",calibUp:"Sehen Sie den Kreis oben an",
-      calibDown:"Sehen Sie den Kreis unten an",calibDone:"Kalibrierung fertig. Sehen Sie ein Bild 1,5 Sekunden an.",
-      calibFail:"Kalibrierung braucht Kamera und sichtbares Gesicht. Tippen geht weiterhin."},
-    fr:{sub:"Contrôle par le regard pour les patients qui ne peuvent pas bouger les mains",exp:"Expérimental",
-      disclaimer:"Expérimental — pas un dispositif médical et pas aussi précis qu'un oculomètre Tobii. Il faut une bonne lumière et le téléphone fixe devant le patient. Le personnel doit confirmer chaque choix. Aucune vidéo ne quitte cet appareil.",
-      start:"Démarrer le contrôle par les yeux",stop:"Arrêter le contrôle par les yeux",calibrate:"Calibrer",cancel:"Annuler",
-      hint:"Regardez une image et gardez le regard 1,5 seconde — ou touchez-la.",
-      loading:"Chargement du modèle oculaire…",looking:"Recherche de votre visage… gardez les yeux sur l'écran.",
-      noFace:"Visage non vu — bonne lumière, téléphone fixe devant le patient, à environ 30–60 cm.",
-      denied:"Caméra bloquée. Autorisez la caméra dans les réglages du navigateur — ou touchez les images.",
-      fail:"Le contrôle par les yeux n'a pas pu démarrer ici (le modèle a besoin d'Internet la première fois). Touchez les images.",
-      more:"Plus",backTile:"Retour",confirmQ:"Vous avez choisi — c'est correct ?",
-      calibCenter:"Regardez le cercle au centre",calibLeft:"Regardez le cercle à gauche",
-      calibRight:"Regardez le cercle à droite",calibUp:"Regardez le cercle en haut",
-      calibDown:"Regardez le cercle en bas",calibDone:"Calibration terminée. Regardez une image 1,5 seconde.",
-      calibFail:"La calibration a besoin de la caméra et d'un visage visible. Le tactile fonctionne toujours."},
-    tr:{sub:"Ellerini hareket ettiremeyen hastalar için gözle kontrol",exp:"Deneysel",
-      disclaimer:"Deneysel — tıbbi cihaz değildir ve Tobii göz takip cihazı kadar hassas değildir. İyi ışık ve hastanın önünde sabit telefon gerekir. Personel her seçimi onaylamalıdır. Bu cihazdan hiçbir video çıkmaz.",
-      start:"Göz kontrolünü başlat",stop:"Göz kontrolünü durdur",calibrate:"Kalibre et",cancel:"İptal",
-      hint:"Bir resme bakın ve bakışınızı 1,5 saniye tutun — ya da dokunun.",
-      loading:"Göz modeli yükleniyor…",looking:"Yüzünüz aranıyor… gözlerinizi ekranda tutun.",
-      noFace:"Yüz görünmüyor — iyi ışık, telefon hastanın önünde sabit, yaklaşık 30–60 cm uzakta.",
-      denied:"Kamera engellenmiş. Tarayıcı ayarlarından kameraya izin verin — ya da resimlere dokunun.",
-      fail:"Göz kontrolü burada başlatılamadı (model ilk seferde internet ister). Bunun yerine resimlere dokunun.",
-      more:"Daha fazla",backTile:"Geri",confirmQ:"Bunu seçtiniz — doğru mu?",
-      calibCenter:"Ortadaki daireye bakın",calibLeft:"Soldaki daireye bakın",
-      calibRight:"Sağdaki daireye bakın",calibUp:"Üstteki daireye bakın",
-      calibDown:"Alttaki daireye bakın",calibDone:"Kalibrasyon bitti. Bir resme 1,5 saniye bakın.",
-      calibFail:"Kalibrasyon kamera ve görünür yüz ister. Dokunma yine çalışır."},
-    ur:{sub:"ہاتھ نہ ہلا سکنے والے مریضوں کے لیے آنکھ سے کنٹرول",exp:"تجرباتی",
-      disclaimer:"تجرباتی — یہ طبی آلہ نہیں اور Tobii آئی ٹریکر جتنا درست نہیں۔ اچھی روشنی اور مریض کے سامنے فون ثابت چاہیے۔ عملے کو ہر انتخاب کی تصدیق کرنی ہوگی۔ اس آلے سے کوئی ویڈیو باہر نہیں جاتی۔",
-      start:"آنکھ کنٹرول شروع کریں",stop:"آنکھ کنٹرول روکیں",calibrate:"کیلیبریٹ کریں",cancel:"منسوخ کریں",
-      hint:"تصویر کو دیکھیں اور نظر ۱.۵ سیکنڈ ٹھہرائیں — یا اسے دبائیں۔",
-      loading:"آنکھ ماڈل لوڈ ہو رہا ہے…",looking:"آپ کا چہرہ تلاش کیا جا رہا ہے… آنکھیں اسکرین پر رکھیں۔",
-      noFace:"چہرہ نظر نہیں آیا — اچھی روشنی، فون مریض کے سامنے ثابت، تقریباً ۳۰–۶۰ سینٹی میٹر دور۔",
-      denied:"کیمرہ بند ہے۔ براؤزر سیٹنگز میں کیمرے کی اجازت دیں — یا تصویروں کو دبائیں۔",
-      fail:"آنکھ کنٹرول یہاں شروع نہیں ہو سکا (ماڈل کو پہلی بار انٹرنیٹ چاہیے)۔ اس کے بجائے تصویروں کو دبائیں۔",
-      more:"مزید",backTile:"واپس",confirmQ:"آپ نے یہ منتخب کیا — کیا یہ درست ہے؟",
-      calibCenter:"درمیان والے دائرے کو دیکھیں",calibLeft:"بائیں والے دائرے کو دیکھیں",
-      calibRight:"دائیں والے دائرے کو دیکھیں",calibUp:"اوپر والے دائرے کو دیکھیں",
-      calibDown:"نیچے والے دائرے کو دیکھیں",calibDone:"کیلیبریشن مکمل۔ تصویر کو ۱.۵ سیکنڈ دیکھیں۔",
-      calibFail:"کیلیبریشن کے لیے کیمرہ اور نظر آنے والا چہرہ چاہیے۔ چھونا پھر بھی کام کرتا ہے۔"},
-    zh:{sub:"为无法活动双手的患者提供的眼动控制",exp:"实验性",
-      disclaimer:"实验性功能——不是医疗设备，也不如 Tobii 眼动仪准确。需要良好的光线，并将手机固定在患者面前。工作人员必须确认每一次选择。视频不会离开此设备。",
-      start:"启动眼动控制",stop:"停止眼动控制",calibrate:"校准",cancel:"取消",
-      hint:"注视一张图片并保持 1.5 秒——或直接点按它。",
-      loading:"正在加载眼动模型…",looking:"正在寻找您的面部…请注视屏幕。",
-      noFace:"看不到面部——请保持光线充足，手机固定在患者面前，距离约 30–60 厘米。",
-      denied:"相机已被阻止。请在浏览器设置中允许相机——或点按图片。",
-      fail:"眼动控制无法在此启动（模型首次使用需要网络）。请改为点按图片。",
-      more:"更多",backTile:"返回",confirmQ:"您选择了这个——对吗？",
-      calibCenter:"注视中间的圆圈",calibLeft:"注视左边的圆圈",
-      calibRight:"注视右边的圆圈",calibUp:"注视上方的圆圈",
-      calibDown:"注视下方的圆圈",calibDone:"校准完成。注视一张图片 1.5 秒。",
-      calibFail:"校准需要相机和可见的面部。触摸仍然可用。"},
-    es:{sub:"Control con la mirada para pacientes que no pueden mover las manos",exp:"Experimental",
-      disclaimer:"Experimental: no es un dispositivo médico ni tan preciso como un seguidor ocular Tobii. Necesita buena luz y el teléfono fijo frente al paciente. El personal debe confirmar cada elección. Ningún vídeo sale de este dispositivo.",
-      start:"Iniciar control con los ojos",stop:"Detener control con los ojos",calibrate:"Calibrar",cancel:"Cancelar",
-      hint:"Mire una imagen y mantenga la mirada 1,5 segundos, o tóquela.",
-      loading:"Cargando el modelo ocular…",looking:"Buscando su rostro… mantenga los ojos en la pantalla.",
-      noFace:"No se ve el rostro: buena luz, teléfono fijo frente al paciente, a unos 30–60 cm.",
-      denied:"Cámara bloqueada. Permita la cámara en los ajustes del navegador o toque las imágenes.",
-      fail:"El control con los ojos no pudo iniciar aquí (el modelo necesita internet la primera vez). Toque las imágenes.",
-      more:"Más",backTile:"Atrás",confirmQ:"Ha elegido esto, ¿es correcto?",
-      calibCenter:"Mire el círculo del centro",calibLeft:"Mire el círculo de la izquierda",
-      calibRight:"Mire el círculo de la derecha",calibUp:"Mire el círculo de arriba",
-      calibDown:"Mire el círculo de abajo",calibDone:"Calibración terminada. Mire una imagen 1,5 segundos.",
-      calibFail:"La calibración necesita la cámara y un rostro visible. El tacto sigue funcionando."},
-    hi:{sub:"हाथ न हिला सकने वाले मरीज़ों के लिए आँख से नियंत्रण",exp:"प्रायोगिक",
-      disclaimer:"प्रायोगिक — यह चिकित्सा उपकरण नहीं है और Tobii आई ट्रैकर जितना सटीक नहीं है। अच्छी रोशनी और मरीज़ के सामने स्थिर फ़ोन चाहिए। स्टाफ़ को हर चुनाव की पुष्टि करनी होगी। इस डिवाइस से कोई वीडियो बाहर नहीं जाता।",
-      start:"आँख नियंत्रण शुरू करें",stop:"आँख नियंत्रण रोकें",calibrate:"कैलिब्रेट करें",cancel:"रद्द करें",
-      hint:"तस्वीर देखें और नज़र 1.5 सेकंड टिकाएँ — या उसे दबाएँ।",
-      loading:"आँख मॉडल लोड हो रहा है…",looking:"आपका चेहरा खोजा जा रहा है… आँखें स्क्रीन पर रखें।",
-      noFace:"चेहरा नहीं दिखा — अच्छी रोशनी, फ़ोन मरीज़ के सामने स्थिर, लगभग 30–60 सेमी दूर।",
-      denied:"कैमरा बंद है। ब्राउज़र सेटिंग्स में कैमरे की अनुमति दें — या तस्वीरें दबाएँ।",
-      fail:"आँख नियंत्रण यहाँ शुरू नहीं हो सका (मॉडल को पहली बार इंटरनेट चाहिए)। इसके बजाय तस्वीरें दबाएँ।",
-      more:"और",backTile:"वापस",confirmQ:"आपने यह चुना — क्या यह सही है?",
-      calibCenter:"बीच वाले गोले को देखें",calibLeft:"बाईं ओर के गोले को देखें",
-      calibRight:"दाईं ओर के गोले को देखें",calibUp:"ऊपर वाले गोले को देखें",
-      calibDown:"नीचे वाले गोले को देखें",calibDone:"कैलिब्रेशन पूरा। तस्वीर को 1.5 सेकंड देखें।",
-      calibFail:"कैलिब्रेशन के लिए कैमरा और दिखता चेहरा चाहिए। छूना फिर भी काम करता है।"},
-    ru:{sub:"Управление взглядом для пациентов, которые не могут двигать руками",exp:"Экспериментально",
-      disclaimer:"Экспериментально: это не медицинское устройство и не так точно, как айтрекер Tobii. Нужны хорошее освещение и телефон, закреплённый перед пациентом. Персонал должен подтверждать каждый выбор. Видео не покидает это устройство.",
-      start:"Включить управление взглядом",stop:"Выключить управление взглядом",calibrate:"Калибровка",cancel:"Отмена",
-      hint:"Смотрите на картинку и удерживайте взгляд 1,5 секунды — или нажмите её.",
-      loading:"Загрузка модели глаз…",looking:"Ищем ваше лицо… держите глаза на экране.",
-      noFace:"Лицо не видно — хорошее освещение, телефон закреплён перед пациентом, примерно 30–60 см.",
-      denied:"Камера заблокирована. Разрешите камеру в настройках браузера — или нажимайте картинки.",
-      fail:"Управление взглядом здесь не запустилось (модели в первый раз нужен интернет). Нажимайте картинки.",
-      more:"Ещё",backTile:"Назад",confirmQ:"Вы выбрали это — верно?",
-      calibCenter:"Смотрите на круг в центре",calibLeft:"Смотрите на круг слева",
-      calibRight:"Смотрите на круг справа",calibUp:"Смотрите на круг сверху",
-      calibDown:"Смотрите на круг снизу",calibDone:"Калибровка готова. Смотрите на картинку 1,5 секунды.",
-      calibFail:"Для калибровки нужны камера и видимое лицо. Касания по-прежнему работают."},
-    ne:{sub:"हात चलाउन नसक्ने बिरामीका लागि आँखाबाट नियन्त्रण",exp:"प्रयोगात्मक",
-      disclaimer:"प्रयोगात्मक — यो चिकित्सा उपकरण होइन र Tobii आई ट्र्याकरजत्तिकै सही छैन। राम्रो उज्यालो र बिरामीको अगाडि स्थिर फोन चाहिन्छ। कर्मचारीले हरेक छनोट पुष्टि गर्नुपर्छ। यस उपकरणबाट कुनै भिडियो बाहिर जाँदैन।",
-      start:"आँखा नियन्त्रण सुरु गर्नुहोस्",stop:"आँखा नियन्त्रण रोक्नुहोस्",calibrate:"क्यालिब्रेट गर्नुहोस्",cancel:"रद्द गर्नुहोस्",
-      hint:"तस्वीर हेर्नुहोस् र नजर १.५ सेकेन्ड टिकाउनुहोस् — वा थिच्नुहोस्।",
-      loading:"आँखा मोडेल लोड हुँदैछ…",looking:"तपाईंको अनुहार खोजिँदैछ… आँखा स्क्रिनमा राख्नुहोस्।",
-      noFace:"अनुहार देखिएन — राम्रो उज्यालो, फोन बिरामीको अगाडि स्थिर, करिब ३०–६० सेन्टिमिटर टाढा।",
-      denied:"क्यामेरा बन्द छ। ब्राउजर सेटिङमा क्यामेरा अनुमति दिनुहोस् — वा तस्वीर थिच्नुहोस्।",
-      fail:"आँखा नियन्त्रण यहाँ सुरु हुन सकेन (मोडेललाई पहिलो पटक इन्टरनेट चाहिन्छ)। त्यसको सट्टा तस्वीर थिच्नुहोस्।",
-      more:"थप",backTile:"पछाडि",confirmQ:"तपाईंले यो छान्नुभयो — ठीक छ?",
-      calibCenter:"बीचको गोला हेर्नुहोस्",calibLeft:"बायाँको गोला हेर्नुहोस्",
-      calibRight:"दायाँको गोला हेर्नुहोस्",calibUp:"माथिको गोला हेर्नुहोस्",
-      calibDown:"तलको गोला हेर्नुहोस्",calibDone:"क्यालिब्रेसन सकियो। तस्वीर १.५ सेकेन्ड हेर्नुहोस्।",
-      calibFail:"क्यालिब्रेसनका लागि क्यामेरा र देखिने अनुहार चाहिन्छ। छुने काम अझै गर्छ।"},
-    fil:{sub:"Kontrol gamit ang mata para sa pasyenteng hindi maigalaw ang kamay",exp:"Eksperimental",
-      disclaimer:"Eksperimental — hindi ito medical device at hindi kasing-tumpak ng Tobii eye tracker. Kailangan ng magandang ilaw at teleponong nakapirmi sa harap ng pasyente. Dapat kumpirmahin ng staff ang bawat pili. Walang video na lalabas sa device na ito.",
-      start:"Simulan ang kontrol sa mata",stop:"Ihinto ang kontrol sa mata",calibrate:"I-calibrate",cancel:"Kanselahin",
-      hint:"Tumingin sa larawan at panatilihin ang tingin nang 1,5 segundo — o pindutin ito.",
-      loading:"Nilo-load ang modelo ng mata…",looking:"Hinahanap ang mukha mo… panatilihing nakatingin sa screen.",
-      noFace:"Hindi nakikita ang mukha — magandang ilaw, teleponong nakapirmi sa harap ng pasyente, mga 30–60 cm ang layo.",
-      denied:"Naka-block ang camera. Payagan ang camera sa settings ng browser — o pindutin ang mga larawan.",
-      fail:"Hindi masimulan dito ang kontrol sa mata (kailangan ng internet ng modelo sa unang beses). Pindutin na lang ang mga larawan.",
-      more:"Higit pa",backTile:"Bumalik",confirmQ:"Ito ang pinili mo — tama ba?",
-      calibCenter:"Tumingin sa bilog sa gitna",calibLeft:"Tumingin sa bilog sa kaliwa",
-      calibRight:"Tumingin sa bilog sa kanan",calibUp:"Tumingin sa bilog sa itaas",
-      calibDown:"Tumingin sa bilog sa ibaba",calibDone:"Tapos na ang calibration. Tumingin sa larawan nang 1,5 segundo.",
-      calibFail:"Kailangan ng calibration ang camera at nakikitang mukha. Gumagana pa rin ang paghawak."},
-    pt:{sub:"Controlo pelo olhar para doentes que não conseguem mover as mãos",exp:"Experimental",
-      disclaimer:"Experimental — não é um dispositivo médico nem tão preciso como um eye tracker Tobii. Precisa de boa luz e do telemóvel fixo em frente ao doente. A equipa deve confirmar cada escolha. Nenhum vídeo sai deste dispositivo.",
-      start:"Iniciar controlo pelo olhar",stop:"Parar controlo pelo olhar",calibrate:"Calibrar",cancel:"Cancelar",
-      hint:"Olhe para uma imagem e mantenha o olhar 1,5 segundos — ou toque nela.",
-      loading:"A carregar o modelo ocular…",looking:"À procura do seu rosto… mantenha os olhos no ecrã.",
-      noFace:"Rosto não visível — boa luz, telemóvel fixo em frente ao doente, a cerca de 30–60 cm.",
-      denied:"Câmara bloqueada. Permita a câmara nas definições do navegador — ou toque nas imagens.",
-      fail:"O controlo pelo olhar não pôde iniciar aqui (o modelo precisa de internet na primeira vez). Toque nas imagens.",
-      more:"Mais",backTile:"Voltar",confirmQ:"Escolheu isto — está correto?",
-      calibCenter:"Olhe para o círculo no centro",calibLeft:"Olhe para o círculo à esquerda",
-      calibRight:"Olhe para o círculo à direita",calibUp:"Olhe para o círculo em cima",
-      calibDown:"Olhe para o círculo em baixo",calibDone:"Calibração terminada. Olhe para uma imagem durante 1,5 segundos.",
-      calibFail:"A calibração precisa da câmara e de um rosto visível. O toque continua a funcionar."}
-  };
-  function eye(){ return EYE[langA.code] || EYE.en; }
-  /* Exactly 4 large images per page; Next / Back are large bars below. */
-  var EYE_PAGES = [
-    ["breathing","pain","water","toilet"],
-    ["nurse","doctor","family","medicine"],
-    ["yes","no","eat","cold"]
-  ];
-  var eyePage = 0, eyePending = null, eyeCooldownUntil = 0;
-  var eyeRunning = false, eyeStarting = false, eyeStream = null, eyeMesh = null;
-  var eyeRAF = 0, eyeBusy = false, eyeFaceAt = 0;
-  var gaze = null, gazeSmooth = null; /* smoothed normalised gaze {x,y} 0..1 */
-  var dwellEl = null, dwellProgress = 0;
-  var dwellCandidate = null, candidateSince = 0;
-  var rawHist = [], lastResultAt = 0, eyeFps = 0, eyeMode = "iris";
-  var faceSeen = false, eyeDebugAt = 0, lastEyeStatus = "";
-  var eyeCalib = null; /* {step, samples:[], since, values:{}} while calibrating */
-  var eyeCal = null;   /* {cx,left,right,cy,up,down} raw iris ratios */
-  var DWELL_MS = 1500;
-
-  function setEyeStatus(text, cls){
-    var key = (cls || "") + "|" + (text || "");
-    if (key === lastEyeStatus) return;
-    lastEyeStatus = key;
-    var el = $("eyeStatus");
-    el.textContent = text || "";
-    el.className = cls || "";
-  }
-  function setEyeDebug(text){
-    var el = $("eyeDebug");
-    el.hidden = false;
-    if (el.textContent !== text) el.textContent = text;
-  }
-  function resetDwell(){
-    if (dwellEl) dwellEl.classList.remove("gazing");
-    dwellEl = null; dwellProgress = 0; dwellCandidate = null; candidateSince = 0;
-  }
-  function renderEyeText(){
-    var e = eye(), m = med();
-    $("eyeExp").textContent = e.exp;
-    $("eyeSubtitle").textContent = e.sub;
-    $("eyeSpeakInLabel").textContent = m.speakIn;
-    [["eyeSpeakA", langA, "a"], ["eyeSpeakB", langB, "b"]].forEach(function(row){
-      var btn = $(row[0]);
-      btn.textContent = row[1].flag + " " + row[1].label;
-      btn.className = speakSide === row[2] ? (row[2] === "a" ? "sel-a" : "sel-b") : "";
-      btn.setAttribute("aria-pressed", speakSide === row[2] ? "true" : "false");
-    });
-    $("eyeDisclaimer").textContent = e.disclaimer;
-    var sb = $("eyeStartBtn");
-    sb.textContent = eyeRunning ? e.stop : e.start;
-    sb.classList.toggle("on", eyeRunning);
-    $("eyeCalibBtn").textContent = e.calibrate;
-    $("eyeCalibCancel").textContent = e.cancel;
-    $("eyeYesText").textContent = m.icu.yes[0];
-    $("eyeNoText").textContent = m.icu.no[0];
-    if (!eyeRunning && !eyeStarting) setEyeStatus(e.hint, "");
-    buildEyeGrid();
-    if (eyePending) showEyeConfirm(eyePending, true);
-  }
-  function buildEyeGrid(){
-    var grid = $("eyeGrid");
-    grid.innerHTML = "";
-    EYE_PAGES[eyePage].forEach(function(id){
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.setAttribute("data-eye", id);
-      var ring = '<span class="dwell-ring" aria-hidden="true"></span>';
-      btn.className = "eye-tile" + (id === "breathing" ? " danger" : "");
-      btn.innerHTML = ring + tilePhoto(ICU_PHOTOS[id]) + '<span class="eye-label"></span>';
-      btn.querySelector(".eye-label").textContent = med().icu[id][0];
-      btn.setAttribute("aria-label", btn.querySelector(".eye-label").textContent);
-      btn.addEventListener("click", function(){ eyeChoose(id, true); });
-      grid.appendChild(btn);
-    });
-    var nav = $("eyeNav");
-    nav.innerHTML = "";
-    function navBtn(id, label, arrow){
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "eye-nav-btn";
-      b.setAttribute("data-eye", id);
-      b.innerHTML = '<span class="dwell-ring" aria-hidden="true"></span>' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + arrow + '</svg><span></span>';
-      b.querySelector("span:last-child").textContent = label;
-      b.setAttribute("aria-label", label);
-      b.addEventListener("click", function(){ eyeChoose(id, true); });
-      nav.appendChild(b);
-    }
-    if (eyePage > 0)
-      navBtn("backTile", eye().backTile, '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>');
-    var ind = document.createElement("span");
-    ind.id = "eyePageInd";
-    ind.textContent = (eyePage + 1) + " / " + EYE_PAGES.length;
-    nav.appendChild(ind);
-    if (eyePage < EYE_PAGES.length - 1)
-      navBtn("more", eye().more, '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>');
-    nav.hidden = !!eyePending;
-    resetDwell();
-  }
-  function eyeChoose(id, touch){
-    if (!touch && Date.now() < eyeCooldownUntil) return;
-    if (id === "more"){ eyePage = Math.min(EYE_PAGES.length - 1, eyePage + 1); buildEyeGrid(); eyeCooldownUntil = Date.now() + 1200; return; }
-    if (id === "backTile"){ eyePage = Math.max(0, eyePage - 1); buildEyeGrid(); eyeCooldownUntil = Date.now() + 1200; return; }
-    showEyeConfirm(id, false);
-  }
-  function showEyeConfirm(id, keep){
-    eyePending = id;
-    var target = speakLangObj();
-    $("eyeGrid").hidden = true;
-    $("eyeNav").hidden = true;
-    $("eyeSent").hidden = true;
-    $("eyeConfirm").hidden = false;
-    $("eyeConfirmQ").textContent = eye().confirmQ + " " + med().icu[id][0];
-    var say = $("eyeConfirmSay");
-    say.textContent = medOf(target).icu[id][1];
-    say.lang = target.code;
-    if (!keep){
-      eyeCooldownUntil = Date.now() + 900;
-      vibrate(70);
-      speak(med().icu[id][0], langA, function(){});
-    }
-  }
-  function eyeConfirmAnswer(yes, touch){
-    if (!eyePending || (!touch && Date.now() < eyeCooldownUntil)) return;
-    var id = eyePending;
-    eyePending = null;
-    $("eyeConfirm").hidden = true;
-    eyeCooldownUntil = Date.now() + 1600;
-    if (!yes){
-      eyePage = 0;
-      $("eyeGrid").hidden = false;
-      $("eyeNav").hidden = false;
-      buildEyeGrid();
-      setEyeStatus(eye().hint, "");
-      return;
-    }
-    var target = speakLangObj();
-    var say = medOf(target).icu[id][1];
-    eyePage = 0;
-    $("eyeGrid").hidden = false;
-    $("eyeNav").hidden = false;
-    buildEyeGrid();
-    var sent = $("eyeSent");
-    sent.textContent = med().icu[id][0] + " — " + say;
-    sent.hidden = false;
-    if (id === "breathing"){
-      alarm();
-      setTimeout(function(){ speak(say, target, function(){}); }, 1150);
-    } else {
-      vibrate([160, 80, 160]);
-      try{
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC){
-          if (!audioCtx) audioCtx = new AC();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = "sine"; o.frequency.value = 1046;
-          g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(); o.stop(audioCtx.currentTime + 0.5);
-        }
-      }catch(err){}
-      speak(say, target, function(){});
-    }
-    setTimeout(function(){ sent.hidden = true; }, 6000);
-  }
-  /* --- camera + FaceMesh ---
-     Model files come from a CDN (first use needs internet): jsDelivr
-     pinned, then the same pinned version on unpkg. locateFile
-     always points at the same base the script loaded from, so the wasm
-     and packed assets match the JS. */
-  var FACE_MESH_BASES = [
-    "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/",
-    "https://unpkg.com/@mediapipe/face_mesh@0.4.1633559619/"
-  ];
-  var faceMeshBase = FACE_MESH_BASES[0];
-  function loadScriptOnce(src, timeoutMs){
-    return new Promise(function(resolve, reject){
-      var sc = document.createElement("script");
-      var done = false;
-      var timer = setTimeout(function(){
-        if (!done){ done = true; reject(new Error("timeout loading " + src)); }
-      }, timeoutMs);
-      sc.onload = function(){
-        if (done) return; done = true; clearTimeout(timer);
-        window.FaceMesh ? resolve() : reject(new Error("no FaceMesh in " + src));
-      };
-      sc.onerror = function(){
-        if (done) return; done = true; clearTimeout(timer);
-        reject(new Error("failed loading " + src));
-      };
-      sc.src = src;
-      document.head.appendChild(sc);
-    });
-  }
-  function loadFaceMeshLib(){
-    if (window.FaceMesh) return Promise.resolve();
-    var attempt = function(i){
-      if (i >= FACE_MESH_BASES.length)
-        return Promise.reject(new Error("eye model CDN unreachable"));
-      faceMeshBase = FACE_MESH_BASES[i];
-      setEyeDebug("model: loading " + faceMeshBase.split("/")[2] + " …");
-      return loadScriptOnce(faceMeshBase + "face_mesh.js", 12000)
-        .catch(function(){ return attempt(i + 1); });
-    };
-    return attempt(0);
-  }
-  function withTimeout(promise, ms, label){
-    return Promise.race([promise, new Promise(function(_, reject){
-      setTimeout(function(){ reject(new Error(label + " timeout")); }, ms);
-    })]);
-  }
-  function stopEyeCam(){
-    eyeRunning = false;
-    if (eyeRAF) cancelAnimationFrame(eyeRAF);
-    eyeRAF = 0;
-    if (eyeStream){
-      eyeStream.getTracks().forEach(function(t){ t.stop(); });
-      eyeStream = null;
-    }
-    var v = $("eyeVideo");
-    if (v) v.srcObject = null;
-    if (eyeMesh && eyeMesh.close){ try{ eyeMesh.close(); }catch(e){} }
-    eyeMesh = null;
-    gaze = null; gazeSmooth = null; rawHist = []; faceSeen = false;
-    resetDwell();
-    eyeCalib = null;
-    $("eyeCalib").hidden = true;
-    $("gazeDot").style.display = "none";
-    $("eyeStage").hidden = true;
-    document.querySelectorAll("#eyeScreen .gazing").forEach(function(el){ el.classList.remove("gazing"); });
-    renderEyeText();
-  }
-  function startEyeCam(){
-    if (eyeRunning || eyeStarting) return Promise.resolve(false);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      setEyeStatus(eye().fail, "err");
-      setEyeDebug("error: no camera API (needs HTTPS / Chrome)");
-      return Promise.resolve(false);
-    }
-    eyeStarting = true;
-    $("eyeStartBtn").disabled = true;
-    setEyeStatus(eye().loading, "");
-    setEyeDebug("model: loading …");
-    return loadFaceMeshLib().then(function(){
-      setEyeDebug("model: ok · camera: opening …");
-      return navigator.mediaDevices.getUserMedia({
-        video:{facingMode:"user", width:{ideal:640}, height:{ideal:480}}, audio:false
-      });
-    }).then(function(stream){
-      eyeStream = stream;
-      var v = $("eyeVideo");
-      v.srcObject = stream;
-      return withTimeout(new Promise(function(resolve){
-        if (v.readyState >= 2) resolve();
-        else v.addEventListener("loadedmetadata", function(){ resolve(); }, {once:true});
-      }), 4000, "camera").then(function(){ return v.play(); });
-    }).then(function(){
-      eyeMesh = new window.FaceMesh({
-        locateFile:function(file){ return faceMeshBase + file; }
-      });
-      eyeMesh.setOptions({maxNumFaces:1, refineLandmarks:true,
-        minDetectionConfidence:0.4, minTrackingConfidence:0.4});
-      eyeMesh.onResults(onFaceResults);
-      /* initialize() forces the wasm/assets download now, so a CDN or
-         wasm failure is reported here instead of a silent dead camera. */
-      return eyeMesh.initialize ? withTimeout(eyeMesh.initialize(), 25000, "model init")
-                                : Promise.resolve();
-    }).then(function(){
-      eyeRunning = true;
-      eyeStarting = false;
-      eyeFaceAt = Date.now();
-      lastResultAt = 0;
-      $("eyeStartBtn").disabled = false;
-      $("eyeStage").hidden = false;
-      setEyeStatus(eye().looking, "");
-      setEyeDebug("face: searching …");
-      renderEyeText();
-      eyeLoop();
-      return true;
-    }).catch(function(err){
-      eyeStarting = false;
-      $("eyeStartBtn").disabled = false;
-      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
-      var msg = denied ? eye().denied : eye().fail;
-      var detail = err ? (err.name ? err.name + ": " : "") + (err.message || err) : "unknown";
-      stopEyeCam();
-      setEyeStatus(msg, "err");
-      setEyeDebug("error: " + detail);
-      return false;
-    });
-  }
-  function eyeLoop(){
-    if (!eyeRunning) return;
-    var v = $("eyeVideo");
-    if (v.readyState >= 2 && !eyeBusy && eyeMesh){
-      eyeBusy = true;
-      try{
-        eyeMesh.send({image:v}).then(function(){ eyeBusy = false; },
-          function(err){
-            eyeBusy = false;
-            setEyeDebug("error: frame " + (err && err.message ? err.message : err));
-          });
-      }catch(err){ eyeBusy = false; }
-    }
-    eyeRAF = requestAnimationFrame(eyeLoop);
-  }
-  /* Raw gaze from iris centres (468 / 473 with refineLandmarks) inside
-     each eye opening (33-133 and 362-263), averaged, with head turn
-     blended in — patients turn the whole head toward a picture.
-     Front camera is unmirrored in the raw frame: looking to the
-     patient's right moves the iris to image-left (ratio down), which
-     gazeNorm() maps to screen-right. If the iris is unreliable
-     (blink, ratio out of range, eye nearly closed) fall back to
-     head-pose direction only: nose offset from the eye midpoint. */
-  function rawGaze(lm){
-    function eyeRatio(c1, c2, top, bottom, iris){
-      var w = lm[c2].x - lm[c1].x, h = lm[bottom].y - lm[top].y;
-      if (!w) return null;
-      return {x:(lm[iris].x - lm[c1].x) / w,
-              y:h ? (lm[iris].y - lm[top].y) / h : 0.5,
-              open:Math.abs(h) / Math.abs(w)};
-    }
-    var a = eyeRatio(33, 133, 159, 145, 468);
-    var b = eyeRatio(362, 263, 386, 374, 473);
-    if (!a || !b) return null;
-    var eyeDist = Math.abs(lm[263].x - lm[33].x) || 0.001;
-    var headYaw = (lm[1].x - (lm[33].x + lm[263].x) / 2) / eyeDist;
-    var headPitch = (lm[1].y - (lm[159].y + lm[386].y) / 2) / eyeDist;
-    var irisX = (a.x + b.x) / 2, irisY = (a.y + b.y) / 2;
-    var irisOk = a.open > 0.10 && b.open > 0.10 &&
-      irisX > -0.05 && irisX < 1.05 && irisY > -0.15 && irisY < 1.15;
-    eyeMode = irisOk ? "iris+head" : "head";
-    if (!irisOk)
-      return {x:0.5 + headYaw * 0.95, y:0.5 + (headPitch - 0.55) * 0.95};
-    return {x:irisX + headYaw * 0.45,
-            y:irisY + (headPitch - 0.55) * 0.30};
-  }
-  /* Map raw ratios to normalised gaze 0..1 over the tile area (NOT the
-     whole viewport — the tiles live in the lower part of the screen,
-     which is why straight-ahead gaze used to land above them).
-     With calibration, centre/edge values interpolate piecewise;
-     without it, a mirrored default with strong gain is used so a
-     modest eye/head movement reaches the corner tiles. */
-  function pieceMap(v, edge0, centre, edge1){
-    var pts = [[edge0, 0], [centre, 0.5], [edge1, 1]];
-    var i = (v - pts[0][0]) * (pts[1][0] - pts[0][0]) <= 0 ? 0 : 1;
-    /* pick the segment v falls in, whichever direction values run */
-    var lo = Math.min(pts[0][0], pts[1][0]), hi = Math.max(pts[0][0], pts[1][0]);
-    i = (v >= lo && v <= hi) ? 0 : 1;
-    var d = pts[i + 1][0] - pts[i][0];
-    if (!d) return pts[i][1];
-    return pts[i][1] + (v - pts[i][0]) / d * 0.5;
-  }
-  function gazeNorm(raw){
-    var nx, ny;
-    if (eyeCal && Math.abs(eyeCal.right - eyeCal.left) > 0.05)
-      nx = pieceMap(raw.x, eyeCal.left, eyeCal.cx, eyeCal.right);
-    else
-      nx = 0.5 - (raw.x - 0.5) * 3.1;
-    if (eyeCal && Math.abs(eyeCal.down - eyeCal.up) > 0.04)
-      ny = pieceMap(raw.y, eyeCal.up, eyeCal.cy, eyeCal.down);
-    else
-      ny = 0.5 + (raw.y - 0.5) * 3.0;
-    return {x:Math.max(0, Math.min(1, nx)), y:Math.max(0, Math.min(1, ny))};
-  }
-  /* The gaze area: the 4 tiles plus the Next/Back bar (or Yes/No). */
-  function gazeAreaRect(){
-    var top, bottom, left, right;
-    if (eyePending){
-      var r = document.querySelector(".eye-confirm-btns").getBoundingClientRect();
-      return r;
-    }
-    var g = $("eyeGrid").getBoundingClientRect();
-    var n = $("eyeNav").getBoundingClientRect();
-    top = g.top; left = Math.min(g.left, n.left); right = Math.max(g.right, n.right);
-    bottom = Math.max(g.bottom, n.bottom);
-    if (!g.width || !g.height)
-      return {left:0, top:0, right:window.innerWidth, bottom:window.innerHeight,
-              width:window.innerWidth, height:window.innerHeight};
-    return {left:left, top:top, right:right, bottom:bottom,
-            width:right - left, height:bottom - top};
-  }
-  function gazePoint(norm){
-    var r = gazeAreaRect();
-    return {x:r.left + norm.x * r.width, y:r.top + norm.y * r.height};
-  }
-  /* Tile under the gaze point, with hysteresis: the current tile keeps
-     the gaze while the point stays within it expanded by 34px, and in
-     the gaps the nearest tile wins — jitter never drops the target. */
-  function dwellTarget(pt){
-    var els = document.querySelectorAll("#eyeScreen [data-eye]");
-    var visible = [];
-    for (var i = 0; i < els.length; i++){
-      var el = els[i];
-      if (el.offsetParent === null && el.getClientRects().length === 0) continue;
-      var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      visible.push({el:el, r:r});
-    }
-    if (!visible.length) return null;
-    if (dwellEl){
-      for (var j = 0; j < visible.length; j++){
-        if (visible[j].el !== dwellEl) continue;
-        var dr = visible[j].r, pad = 34;
-        if (pt.x >= dr.left - pad && pt.x <= dr.right + pad &&
-            pt.y >= dr.top - pad && pt.y <= dr.bottom + pad) return dwellEl;
-      }
-    }
-    var best = null, bestDist = Infinity;
-    visible.forEach(function(v){
-      var cx = (v.r.left + v.r.right) / 2, cy = (v.r.top + v.r.bottom) / 2;
-      var d = (pt.x - cx) * (pt.x - cx) + (pt.y - cy) * (pt.y - cy);
-      if (d < bestDist){ bestDist = d; best = v.el; }
-    });
-    return best;
-  }
-  function setRing(el, frac){
-    var ring = el.querySelector(".dwell-ring");
-    if (ring) ring.style.background =
-      "conic-gradient(#19d3c5 " + Math.round(frac * 360) + "deg, rgba(255,255,255,.18) 0deg)";
-  }
-  function eyeDebugLine(norm, tileId, frac){
-    var now = Date.now();
-    if (now - eyeDebugAt < 120) return;
-    eyeDebugAt = now;
-    setEyeDebug("face: " + (faceSeen ? "yes" : "NO") +
-      " · gaze: " + Math.round(norm.x * 100) + "%," + Math.round(norm.y * 100) + "%" +
-      " · tile: " + (tileId || "—") +
-      " · dwell: " + Math.round(frac * 100) + "%" +
-      " · " + eyeMode + " · " + Math.round(eyeFps) + "fps" +
-      (eyeCal ? " · cal" : ""));
-  }
-  function onFaceResults(results){
-    if (!eyeRunning) return;
-    var lm = results.multiFaceLandmarks && results.multiFaceLandmarks[0];
-    var now = Date.now();
-    var dt = lastResultAt ? Math.min(220, now - lastResultAt) : 60;
-    if (lastResultAt && dt > 0) eyeFps = eyeFps * 0.8 + (1000 / dt) * 0.2;
-    lastResultAt = now;
-    if (!lm || lm.length < 478){
-      /* Brief face loss (blink / glance away) freezes the dwell instead
-         of resetting it; only a long loss clears it. */
-      if (now - eyeFaceAt > 900){
-        faceSeen = false;
-        $("gazeDot").style.display = "none";
-        dwellProgress = Math.max(0, dwellProgress - dt * 0.6);
-        if (dwellEl) setRing(dwellEl, dwellProgress / DWELL_MS);
-        if (!dwellProgress) resetDwell();
-        if (currentScreen === "eye" && !eyeCalib)
-          setEyeStatus(eye().noFace, "err");
-        eyeDebugLine(gazeSmooth || {x:0, y:0},
-          dwellEl ? dwellEl.getAttribute("data-eye") : null,
-          dwellProgress / DWELL_MS);
-      }
-      return;
-    }
-    faceSeen = true;
-    eyeFaceAt = now;
-    var raw = rawGaze(lm);
-    if (!raw) return;
-    /* Median of the last 3 raw samples kills single-frame spikes. */
-    rawHist.push(raw);
-    if (rawHist.length > 3) rawHist.shift();
-    var med = {x:raw.x, y:raw.y};
-    if (rawHist.length === 3){
-      var xs = rawHist.map(function(p){ return p.x; }).sort(function(a, b){ return a - b; });
-      var ys = rawHist.map(function(p){ return p.y; }).sort(function(a, b){ return a - b; });
-      med = {x:xs[1], y:ys[1]};
-    }
-    if (eyeCalib){
-      var cn = gazeNorm(med), cp = gazePoint(cn), cdot = $("gazeDot");
-      cdot.style.display = "block";
-      cdot.style.left = cp.x + "px";
-      cdot.style.top = cp.y + "px";
-      calibSample(med, now);
-      return;
-    }
-    if (currentScreen !== "eye") return;
-    setEyeStatus(eye().hint, "ok");
-    var norm = gazeNorm(med);
-    if (!gazeSmooth) gazeSmooth = norm;
-    gazeSmooth = {x:gazeSmooth.x + (norm.x - gazeSmooth.x) * 0.5,
-                  y:gazeSmooth.y + (norm.y - gazeSmooth.y) * 0.5};
-    var pt = gazePoint(gazeSmooth);
-    var dot = $("gazeDot");
-    dot.style.display = "block";
-    dot.style.left = pt.x + "px";
-    dot.style.top = pt.y + "px";
-    if (now < eyeCooldownUntil){
-      resetDwell();
-      eyeDebugLine(gazeSmooth, null, 0);
-      return;
-    }
-    /* Dwell accumulates; leaving the tile decays it slowly and a new
-       tile must hold the gaze 280ms before it takes over, so jitter
-       across a border no longer restarts the 1.5s from zero. */
-    var el = dwellTarget(pt);
-    if (el && el === dwellEl){
-      dwellCandidate = null;
-      dwellProgress += dt;
-    } else if (el){
-      if (dwellCandidate !== el){
-        dwellCandidate = el;
-        candidateSince = now;
-        dwellProgress = Math.max(0, dwellProgress - dt * 0.4);
-      } else if (now - candidateSince >= 280){
-        if (dwellEl) dwellEl.classList.remove("gazing");
-        dwellEl = el;
-        dwellEl.classList.add("gazing");
-        dwellProgress = Math.min(dwellProgress * 0.3, 350);
-        dwellCandidate = null;
-      } else {
-        dwellProgress = Math.max(0, dwellProgress - dt * 0.4);
-      }
-    } else {
-      dwellCandidate = null;
-      dwellProgress = Math.max(0, dwellProgress - dt * 0.6);
-      if (!dwellProgress) resetDwell();
-    }
-    var frac = dwellEl ? Math.min(1, dwellProgress / DWELL_MS) : 0;
-    if (dwellEl) setRing(dwellEl, frac);
-    eyeDebugLine(gazeSmooth,
-      (dwellEl || dwellCandidate) ? (dwellEl || dwellCandidate).getAttribute("data-eye") : null,
-      frac);
-    if (dwellEl && frac >= 1){
-      var id = dwellEl.getAttribute("data-eye");
-      resetDwell();
-      if (eyePending) eyeConfirmAnswer(id === "yes");
-      else eyeChoose(id);
-    }
-  }
-  /* --- calibration: centre, left, right, up, down --- */
-  var CALIB_STEPS = [
-    {key:"center", text:"calibCenter", x:50, y:50},
-    {key:"left",   text:"calibLeft",   x:12, y:50},
-    {key:"right",  text:"calibRight",  x:88, y:50},
-    {key:"up",     text:"calibUp",     x:50, y:16},
-    {key:"down",   text:"calibDown",   x:50, y:86}
-  ];
-  function startEyeCalib(){
-    var begin = function(){
-      if (!eyeRunning){ setEyeStatus(eye().calibFail, "err"); return; }
-      eyeCalib = {step:0, samples:[], since:Date.now(), values:{}};
-      $("eyeCalib").hidden = false;
-      showCalibStep();
-    };
-    if (eyeRunning) begin();
-    else startEyeCam().then(function(ok){ if (ok) begin(); });
-  }
-  function showCalibStep(){
-    var s = CALIB_STEPS[eyeCalib.step];
-    $("eyeCalibText").textContent = eye()[s.text];
-    $("eyeCalibStep").textContent = (eyeCalib.step + 1) + " / " + CALIB_STEPS.length;
-    var t = $("eyeCalibTarget");
-    t.style.left = s.x + "%";
-    t.style.top = s.y + "%";
-    eyeCalib.samples = [];
-    eyeCalib.since = Date.now();
-  }
-  function calibSample(raw, now){
-    /* skip the first moments while the eyes move to the target, then
-       collect ~1s of samples (frame-rate independent) and take the
-       median, so blinks/outliers do not skew the calibration. */
-    if (now - eyeCalib.since < 700) return;
-    eyeCalib.samples.push(raw);
-    $("eyeCalibStep").textContent = (eyeCalib.step + 1) + " / " + CALIB_STEPS.length +
-      " · " + eyeCalib.samples.length;
-    if (now - eyeCalib.since < 1700 && eyeCalib.samples.length < 40) return;
-    if (eyeCalib.samples.length < 4) return;
-    var xs = eyeCalib.samples.map(function(p){ return p.x; }).sort(function(a, b){ return a - b; });
-    var ys = eyeCalib.samples.map(function(p){ return p.y; }).sort(function(a, b){ return a - b; });
-    var mid = Math.floor(xs.length / 2);
-    eyeCalib.values[CALIB_STEPS[eyeCalib.step].key] = {x:xs[mid], y:ys[mid]};
-    vibrate(60);
-    eyeCalib.step++;
-    if (eyeCalib.step < CALIB_STEPS.length){ showCalibStep(); return; }
-    var v = eyeCalib.values;
-    eyeCalib = null;
-    $("eyeCalib").hidden = true;
-    gazeSmooth = null;
-    rawHist = [];
-    eyeCooldownUntil = Date.now() + 800;
-    if (Math.abs(v.right.x - v.left.x) < 0.05 || Math.abs(v.down.y - v.up.y) < 0.04){
-      /* Eyes barely moved between edges — keep the default mapping. */
-      eyeCal = null;
-      setEyeStatus(eye().calibFail, "err");
-      setEyeDebug("calibration rejected: gaze range too small — using default");
-      return;
-    }
-    eyeCal = {cx:v.center.x, left:v.left.x, right:v.right.x,
-              cy:v.center.y, up:v.up.y, down:v.down.y};
-    setEyeStatus(eye().calibDone, "ok");
-  }
-  $("eyeStartBtn").addEventListener("click", function(){
-    if (eyeRunning) stopEyeCam(); else startEyeCam();
-  });
-  $("eyeCalibBtn").addEventListener("click", startEyeCalib);
-  $("eyeCalibCancel").addEventListener("click", function(){
-    eyeCalib = null;
-    $("eyeCalib").hidden = true;
-  });
-  $("eyeYesBtn").addEventListener("click", function(){ eyeConfirmAnswer(true, true); });
-  $("eyeNoBtn").addEventListener("click", function(){ eyeConfirmAnswer(false, true); });
-  $("eyeSpeakA").addEventListener("click", function(){ speakSide = "a"; renderMedical(); });
-  $("eyeSpeakB").addEventListener("click", function(){ speakSide = "b"; renderMedical(); });
-
   /* Clinical check for Live / camera translations */
   var lastClinical = null;
   function clinicalScan(orig, trans, toLang, confidence, onConfirm, onReject){
@@ -4804,206 +3775,6 @@
     box.hidden = false;
     return true;
   }
-  /* ===== FamilyBridge: medical words in plain language for the family =====
-     Curated plain explanations (English + Arabic written by hand); other
-     languages are translated from the plain English text. Terms outside the
-     glossary are translated only and clearly labelled as such. */
-  var FAM = {
-    en:{from:"Medical term in",to:"Explain to the family in",placeholder:"Type the medical word or sentence the doctor said…",explain:"Explain in plain language",working:"Preparing the plain explanation…",failed:"Could not prepare the explanation. Check the connection and try again.",speak:"Listen",notFound:"No plain-language explanation for this yet — this is a translation only. Please ask the treating team to explain it.",examples:"Examples"},
-    ar:{from:"المصطلح الطبي بـ",to:"اشرح للأهل بـ",placeholder:"اكتب الكلمة أو الجملة الطبية اللي قالها الطبيب…",explain:"اشرح بلغة بسيطة",working:"بنجهّز الشرح البسيط…",failed:"معرفناش نجهّز الشرح. اتأكد من النت وحاول تاني.",speak:"اسمع",notFound:"لسه مفيش شرح مبسط لده — دي ترجمة بس. من فضلك اطلب من الفريق المعالج يشرحه.",examples:"أمثلة"},
-    de:{from:"Medizinischer Begriff auf",to:"Der Familie erklären auf",placeholder:"Medizinisches Wort oder Satz des Arztes eingeben…",explain:"In einfacher Sprache erklären",working:"Einfache Erklärung wird vorbereitet…",failed:"Erklärung konnte nicht erstellt werden. Verbindung prüfen und erneut versuchen.",speak:"Anhören",notFound:"Dafür gibt es noch keine einfache Erklärung — dies ist nur eine Übersetzung. Bitte das Behandlungsteam um eine Erklärung bitten.",examples:"Beispiele"},
-    fr:{from:"Terme médical en",to:"Expliquer à la famille en",placeholder:"Écrivez le mot ou la phrase médicale du médecin…",explain:"Expliquer en langage simple",working:"Préparation de l'explication simple…",failed:"Impossible de préparer l'explication. Vérifiez la connexion et réessayez.",speak:"Écouter",notFound:"Pas encore d'explication simple pour cela — ceci est seulement une traduction. Demandez à l'équipe soignante de l'expliquer.",examples:"Exemples"},
-    tr:{from:"Tıbbi terim dili",to:"Aileye açıklama dili",placeholder:"Doktorun söylediği tıbbi kelimeyi veya cümleyi yazın…",explain:"Basit dille açıkla",working:"Basit açıklama hazırlanıyor…",failed:"Açıklama hazırlanamadı. Bağlantıyı kontrol edip tekrar deneyin.",speak:"Dinle",notFound:"Bunun için henüz basit bir açıklama yok — bu yalnızca bir çeviri. Lütfen tedavi ekibinden açıklamasını isteyin.",examples:"Örnekler"},
-    ur:{from:"طبی اصطلاح اس زبان میں",to:"اہل خانہ کو اس زبان میں سمجھائیں",placeholder:"ڈاکٹر کی کہی طبی بات یا لفظ لکھیں…",explain:"آسان زبان میں سمجھائیں",working:"آسان وضاحت تیار ہو رہی ہے…",failed:"وضاحت تیار نہیں ہو سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",speak:"سنیں",notFound:"اس کے لیے ابھی آسان وضاحت موجود نہیں — یہ صرف ترجمہ ہے۔ براہ کرم علاج کرنے والی ٹیم سے وضاحت مانگیں۔",examples:"مثالیں"},
-    zh:{from:"医学术语语言",to:"向家人解释的语言",placeholder:"输入医生说的医学词语或句子…",explain:"用通俗的话解释",working:"正在准备通俗解释…",failed:"无法准备解释。请检查网络后重试。",speak:"收听",notFound:"对此还没有通俗解释——这只是翻译。请请治疗团队解释。",examples:"示例"},
-    es:{from:"Término médico en",to:"Explicar a la familia en",placeholder:"Escribe la palabra o frase médica que dijo el médico…",explain:"Explicar en lenguaje sencillo",working:"Preparando la explicación sencilla…",failed:"No se pudo preparar la explicación. Revisa la conexión e inténtalo de nuevo.",speak:"Escuchar",notFound:"Aún no hay una explicación sencilla para esto: es solo una traducción. Pide al equipo tratante que lo explique.",examples:"Ejemplos"},
-    hi:{from:"चिकित्सा शब्द इस भाषा में",to:"परिवार को इस भाषा में समझाएँ",placeholder:"डॉक्टर का कहा चिकित्सा शब्द या वाक्य लिखें…",explain:"सरल भाषा में समझाएँ",working:"सरल व्याख्या तैयार हो रही है…",failed:"व्याख्या तैयार नहीं हो सकी। इंटरनेट जाँचकर फिर कोशिश करें।",speak:"सुनें",notFound:"इसके लिए अभी सरल व्याख्या नहीं है — यह केवल अनुवाद है। कृपया इलाज करने वाली टीम से समझाने को कहें।",examples:"उदाहरण"},
-    ru:{from:"Медицинский термин на",to:"Объяснить семье на",placeholder:"Введите медицинское слово или фразу врача…",explain:"Объяснить простым языком",working:"Готовим простое объяснение…",failed:"Не удалось подготовить объяснение. Проверьте соединение и попробуйте снова.",speak:"Слушать",notFound:"Простого объяснения для этого пока нет — это только перевод. Попросите лечащую команду объяснить.",examples:"Примеры"},
-    ne:{from:"चिकित्सा शब्द यस भाषामा",to:"परिवारलाई यस भाषामा बुझाउने",placeholder:"डाक्टरले भनेको चिकित्सा शब्द वा वाक्य लेख्नुहोस्…",explain:"सरल भाषामा बुझाउनुहोस्",working:"सरल व्याख्या तयार हुँदैछ…",failed:"व्याख्या तयार हुन सकेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।",speak:"सुन्नुहोस्",notFound:"यसका लागि अहिले सरल व्याख्या छैन — यो अनुवाद मात्र हो। कृपया उपचार टोलीलाई बुझाउन भन्नुहोस्।",examples:"उदाहरणहरू"},
-    fil:{from:"Medikal na salita sa",to:"Ipaliwanag sa pamilya sa",placeholder:"I-type ang medikal na salita o pangungusap ng doktor…",explain:"Ipaliwanag sa simpleng salita",working:"Inihahanda ang simpleng paliwanag…",failed:"Hindi maihanda ang paliwanag. Suriin ang koneksyon at subukan ulit.",speak:"Makinig",notFound:"Wala pang simpleng paliwanag para dito — salin lamang ito. Pakisabi sa treating team na ipaliwanag ito.",examples:"Mga halimbawa"},
-    pt:{from:"Termo médico em",to:"Explicar à família em",placeholder:"Escreva a palavra ou frase médica que o médico disse…",explain:"Explicar em linguagem simples",working:"A preparar a explicação simples…",failed:"Não foi possível preparar a explicação. Verifique a ligação e tente outra vez.",speak:"Ouvir",notFound:"Ainda não há explicação simples para isto — é apenas uma tradução. Peça à equipa de tratamento para explicar.",examples:"Exemplos"}
-  };
-  function fam(){ return FAM[langA.code] || FAM.en; }
-  var GLOSSARY = [
-    ["Myocardial infarction",["myocardial infarction","heart attack","جلطة القلب","احتشاء عضلة القلب"],"A heart attack: part of the heart muscle is not getting enough blood, usually because a blood vessel to the heart is blocked. This is an emergency and needs urgent treatment.","نوبة قلبية: جزء من عضلة القلب لا يصله دم كافٍ، غالبًا لأن وعاءً دمويًا يغذي القلب مسدود. هذه حالة طارئة وتحتاج علاجًا عاجلًا."],
-    ["Sepsis",["sepsis","septicemia","septic","تعفن الدم","الإنتان"],"A serious reaction of the body to an infection. The infection starts to harm the body's own organs, so it needs urgent treatment, usually with antibiotics and fluids.","رد فعل خطير من الجسم تجاه عدوى، بحيث تبدأ العدوى في إيذاء أعضاء الجسم نفسها. يحتاج علاجًا عاجلًا، غالبًا بمضادات حيوية وسوائل."],
-    ["Septic shock",["septic shock","الصدمة الإنتانية"],"The most severe stage of sepsis: the blood pressure falls dangerously and the organs do not get enough blood. The patient usually needs intensive care and medicines to raise the blood pressure.","أخطر مرحلة من تعفن الدم: ينخفض ضغط الدم بشكل خطير ولا يصل دم كافٍ إلى الأعضاء. غالبًا يحتاج المريض رعاية مركزة وأدوية لرفع ضغط الدم."],
-    ["Intubation / ventilator",["intubation","intubated","ventilator","mechanical ventilation","التنبيب","جهاز التنفس الصناعي"],"A tube is placed through the mouth into the windpipe and connected to a breathing machine. The machine helps the patient breathe, or breathes for them, while they recover. The patient usually cannot speak while the tube is in.","يتم إدخال أنبوب من الفم إلى القصبة الهوائية وتوصيله بجهاز تنفس. الجهاز يساعد المريض على التنفس أو يتنفس بدلًا عنه أثناء التعافي. غالبًا لا يستطيع المريض الكلام والأنبوب موجود."],
-    ["Extubation",["extubation","extubated","نزع الأنبوب"],"Removing the breathing tube because the patient is now able to breathe well enough on their own.","إزالة أنبوب التنفس لأن المريض أصبح قادرًا على التنفس جيدًا بنفسه."],
-    ["Prognosis",["prognosis","المآل","التوقعات"],"The doctors' best estimate of how the illness is likely to develop and what recovery may look like. It is an estimate, not a certainty.","أفضل تقدير لدى الأطباء لكيفية تطور المرض وشكل التعافي المتوقع. هو تقدير وليس يقينًا."],
-    ["Hypertension",["hypertension","high blood pressure","ارتفاع ضغط الدم"],"Blood pressure that is higher than normal. Over time it can harm the heart, brain, kidneys and eyes.","ضغط دم أعلى من الطبيعي. مع الوقت قد يضر القلب والمخ والكلى والعينين."],
-    ["Hypotension",["hypotension","low blood pressure","انخفاض ضغط الدم"],"Blood pressure that is lower than normal, so the organs may not get enough blood. It can cause dizziness or fainting.","ضغط دم أقل من الطبيعي، فقد لا يصل دم كافٍ إلى الأعضاء. قد يسبب دوخة أو إغماء."],
-    ["Tachycardia",["tachycardia","تسارع ضربات القلب"],"The heart is beating faster than normal.","القلب ينبض أسرع من الطبيعي."],
-    ["Bradycardia",["bradycardia","بطء ضربات القلب"],"The heart is beating slower than normal.","القلب ينبض أبطأ من الطبيعي."],
-    ["Hypoxia",["hypoxia","low oxygen","نقص الأكسجين"],"There is not enough oxygen in the blood or tissues. The patient may need extra oxygen.","لا يوجد أكسجين كافٍ في الدم أو الأنسجة. قد يحتاج المريض أكسجين إضافيًا."],
-    ["Edema",["edema","oedema","swelling","الوذمة","التورم"],"Swelling caused by extra fluid collecting in the tissues, often in the legs or lungs.","تورم بسبب تجمع سوائل زائدة في الأنسجة، غالبًا في الساقين أو الرئتين."],
-    ["Pneumonia",["pneumonia","الالتهاب الرئوي"],"An infection of the lungs. It can cause cough, fever and difficulty breathing.","عدوى في الرئتين. قد تسبب كحة وحمى وصعوبة في التنفس."],
-    ["Stroke",["stroke","السكتة الدماغية","الجلطة الدماغية"],"Blood flow to part of the brain is blocked or a blood vessel in the brain bleeds, damaging that part of the brain. It is an emergency.","يتوقف تدفق الدم إلى جزء من المخ أو ينزف وعاء دموي في المخ، فيتضرر ذلك الجزء. هذه حالة طارئة."],
-    ["Hemorrhage",["hemorrhage","haemorrhage","bleeding","النزيف"],"Bleeding, sometimes heavy or inside the body where it cannot be seen.","نزيف، وقد يكون شديدًا أو داخل الجسم حيث لا يُرى."],
-    ["Blood transfusion",["transfusion","نقل الدم"],"Giving the patient blood or a part of blood from a donor through a vein, for example after heavy bleeding or severe anemia.","إعطاء المريض دمًا أو جزءًا من الدم من متبرع عبر الوريد، مثلًا بعد نزيف شديد أو أنيميا شديدة."],
-    ["Dialysis",["dialysis","hemodialysis","haemodialysis","الغسيل الكلوي"],"A machine cleans the blood when the kidneys cannot do it well enough, removing waste and extra fluid.","جهاز ينقي الدم عندما لا تستطيع الكلى القيام بذلك جيدًا، فيزيل الفضلات والسوائل الزائدة."],
-    ["Sedation",["sedation","sedated","المهدئ","المهدئات"],"Medicines that make the patient sleepy and calm, often so they can rest comfortably with a breathing tube. The patient can usually be woken when the medicines are reduced.","أدوية تجعل المريض نعسان وهادئًا، غالبًا ليرتاح مع أنبوب التنفس. غالبًا يمكن إيقاظه عند تقليل الأدوية."],
-    ["Anesthesia",["anesthesia","anaesthesia","التخدير","التخدير العام"],"Medicines that make the patient fully asleep and unable to feel pain during an operation.","أدوية تجعل المريض نائمًا تمامًا ولا يشعر بالألم أثناء العملية."],
-    ["Intensive care unit (ICU)",["intensive care","icu","الرعاية المركزة"],"A special unit for the most seriously ill patients, with continuous monitoring and staff available at all times.","وحدة خاصة لأشد المرضى خطورة، مع متابعة مستمرة وفريق موجود طوال الوقت."],
-    ["Cardiac arrest",["cardiac arrest","توقف القلب"],"The heart stops beating effectively and the person becomes unconscious and stops breathing normally. It needs immediate CPR and emergency treatment.","يتوقف القلب عن النبض بفاعلية ويفقد الشخص الوعي ويتوقف تنفسه الطبيعي. يحتاج إنعاشًا قلبيًا فوريًا وعلاجًا طارئًا."],
-    ["CPR",["cpr","cardiopulmonary resuscitation","الإنعاش القلبي"],"Pressing hard and fast on the chest, sometimes with breaths, to keep blood moving when the heart has stopped.","الضغط بقوة وسرعة على الصدر، وأحيانًا مع أنفاس، لتحريك الدم عندما يتوقف القلب."],
-    ["Defibrillation",["defibrillation","defibrillator","electric shock","الصدمة الكهربائية"],"A controlled electric shock to the chest to try to restore a normal heart rhythm when the rhythm is dangerously abnormal.","صدمة كهربائية محسوبة على الصدر لمحاولة إعادة نظم القلب الطبيعي عندما يكون النظم خطيرًا وغير طبيعي."],
-    ["Antibiotics",["antibiotic","antibiotics","المضاد الحيوي","المضادات الحيوية"],"Medicines that treat infections caused by bacteria. They do not treat viruses.","أدوية تعالج العدوى التي تسببها البكتيريا. لا تعالج الفيروسات."],
-    ["Insulin",["insulin","الأنسولين"],"A hormone, also given as medicine, that lowers the sugar level in the blood.","هرمون، ويُعطى أيضًا كدواء، يخفض مستوى السكر في الدم."],
-    ["Blood glucose",["glucose","blood sugar","سكر الدم","الجلوكوز"],"The level of sugar in the blood. Very high or very low levels can be dangerous.","مستوى السكر في الدم. الارتفاع الشديد أو الانخفاض الشديد قد يكون خطيرًا."],
-    ["Kidney failure",["kidney failure","renal failure","الفشل الكلوي"],"The kidneys cannot clean the blood and remove extra fluid well enough. It may be temporary or long-term.","الكلى لا تستطيع تنقية الدم وإزالة السوائل الزائدة جيدًا. قد يكون ذلك مؤقتًا أو طويل الأمد."],
-    ["Liver failure",["liver failure","hepatic failure","الفشل الكبدي"],"The liver cannot do its jobs well enough, such as cleaning the blood and making important proteins. This is serious.","الكبد لا يستطيع القيام بوظائفه جيدًا، مثل تنقية الدم وصنع بروتينات مهمة. هذه حالة خطيرة."],
-    ["Respiratory failure",["respiratory failure","الفشل التنفسي"],"The lungs cannot get enough oxygen into the blood or remove carbon dioxide well enough. The patient may need oxygen or a breathing machine.","الرئتان لا تستطيعان إدخال أكسجين كافٍ إلى الدم أو إخراج ثاني أكسيد الكربون جيدًا. قد يحتاج المريض أكسجين أو جهاز تنفس."],
-    ["ARDS",["ards","acute respiratory distress","متلازمة الضائقة التنفسية"],"Severe lung damage that makes it very hard to get oxygen into the blood. The patient usually needs a breathing machine in intensive care.","تلف شديد في الرئتين يجعل دخول الأكسجين إلى الدم صعبًا جدًا. غالبًا يحتاج المريض جهاز تنفس في الرعاية المركزة."],
-    ["Blood clot / thrombosis",["thrombosis","blood clot","clot","الجلطة","تجلط"],"A clump of blood that forms inside a blood vessel and can block blood flow.","كتلة من الدم تتكون داخل وعاء دموي وقد تسد تدفق الدم."],
-    ["Embolism",["embolism","الانصمام"],"A blood clot or other material travels through the blood and blocks a vessel, often in the lungs.","جلطة دموية أو مادة أخرى تنتقل مع الدم وتسد وعاءً دمويًا، غالبًا في الرئتين."],
-    ["Fracture",["fracture","broken bone","الكسر"],"A broken bone.","عظم مكسور."],
-    ["Consent",["consent","الموافقة"],"Permission given after the benefits, risks and alternatives of a treatment or operation have been explained.","إذن يُعطى بعد شرح فوائد العلاج أو العملية ومخاطرها وبدائلها."],
-    ["Nil by mouth (fasting)",["nil by mouth","npo","fasting","صائم","لا أكل ولا شرب"],"The patient must not eat or drink for a period, usually before an operation or a test, to keep them safe.","يجب ألا يأكل المريض أو يشرب لفترة، غالبًا قبل عملية أو فحص، حفاظًا على سلامته."],
-    ["Catheter",["catheter","urinary catheter","القسطرة"],"A thin tube placed into the bladder to drain urine, or into a blood vessel to give fluids and medicines.","أنبوب رفيع يوضع في المثانة لتصريف البول، أو في وعاء دموي لإعطاء السوائل والأدوية."],
-    ["Central line",["central line","central venous","القسطرة المركزية"],"A tube placed into a large vein, usually in the neck or chest, to give strong medicines and fluids safely and to take blood samples.","أنبوب يوضع في وريد كبير، غالبًا في الرقبة أو الصدر، لإعطاء أدوية وسوائل قوية بأمان وأخذ عينات دم."],
-    ["Tracheostomy",["tracheostomy","الشق الحنجري"],"A small opening made in the front of the neck into the windpipe, with a tube, to help breathing for a longer period.","فتحة صغيرة في مقدمة الرقبة تصل إلى القصبة الهوائية، مع أنبوب، للمساعدة على التنفس لفترة أطول."],
-    ["Feeding tube",["feeding tube","ng tube","nasogastric","أنبوب التغذية"],"A tube through the nose into the stomach to give liquid food and medicines when the patient cannot eat safely.","أنبوب من الأنف إلى المعدة لإعطاء غذاء سائل وأدوية عندما لا يستطيع المريض الأكل بأمان."],
-    ["Vasopressor / noradrenaline",["vasopressor","noradrenaline","norepinephrine","رافع الضغط","النورأدرينالين"],"A strong medicine, given slowly into a vein, that tightens the blood vessels to raise a dangerously low blood pressure.","دواء قوي يُعطى ببطء في الوريد، يضيّق الأوعية الدموية لرفع ضغط دم منخفض بشكل خطير."],
-    ["Weaning",["weaning","الفطام من جهاز التنفس"],"Gradually reducing the help of the breathing machine as the patient gets stronger, until they can breathe on their own.","تقليل مساعدة جهاز التنفس تدريجيًا مع تحسن قوة المريض، حتى يستطيع التنفس بنفسه."],
-    ["Coma",["coma","الغيبوبة"],"A deep state of unconsciousness where the patient does not wake up or respond normally. The cause and recovery vary and need the treating team's assessment.","حالة عميقة من فقدان الوعي لا يستيقظ فيها المريض ولا يستجيب طبيعيًا. السبب والتعافي يختلفان ويحتاجان تقييم الفريق المعالج."],
-    ["Delirium",["delirium","الهذيان"],"Sudden confusion and difficulty thinking clearly, common during serious illness. It often improves as the illness is treated.","ارتباك مفاجئ وصعوبة في التفكير بوضوح، شائع أثناء المرض الشديد. غالبًا يتحسن مع علاج المرض."],
-    ["Anemia",["anemia","anaemia","الأنيميا","فقر الدم"],"Not enough red blood cells or hemoglobin to carry oxygen around the body. It can cause tiredness and breathlessness.","لا توجد كريات دم حمراء أو هيموجلوبين كافٍ لحمل الأكسجين في الجسم. قد يسبب تعبًا وضيق نفس."],
-    ["Dehydration",["dehydration","الجفاف"],"The body does not have enough fluid. It can cause thirst, dizziness and kidney problems if severe.","الجسم لا يحتوي على سوائل كافية. قد يسبب عطشًا ودوخة ومشاكل في الكلى إذا كان شديدًا."],
-    ["Inflammation",["inflammation","الالتهاب"],"The body's response to infection or injury, causing redness, swelling, heat or pain in the affected area.","استجابة الجسم للعدوى أو الإصابة، وتسبب احمرارًا وتورمًا وحرارة أو ألمًا في المنطقة المصابة."],
-    ["Biopsy",["biopsy","الخزعة","العينة"],"Taking a small sample of tissue to examine it under a microscope and find out what the problem is.","أخذ عينة صغيرة من نسيج لفحصها تحت المجهر ومعرفة المشكلة."],
-    ["Palliative care",["palliative","الرعاية التلطيفية"],"Care focused on comfort, pain relief and quality of life for a serious illness, alongside or instead of treatments aimed at curing it.","رعاية تركز على الراحة وتخفيف الألم وجودة الحياة في مرض خطير، إلى جانب علاجات الشفاء أو بدلًا منها."],
-    ["Discharge",["discharge","الخروج من المستشفى"],"Leaving the hospital to go home or to another place of care, when the team judges it safe.","مغادرة المستشفى إلى البيت أو مكان رعاية آخر، عندما يرى الفريق أن ذلك آمن."]
-  ];
-  var FAM_EXAMPLES = ["Myocardial infarction","Sepsis","Intubation","Prognosis","Nil by mouth","Hypertension"];
-  var famFromCode = null, famToCode = null, famBusy = false;
-  function famNorm(t){ return " " + (t || "").toLowerCase().replace(/[.,;:!?()\[\]"']/g, " ").replace(/\s+/g, " ") + " "; }
-  function famMatches(text){
-    /* Longest phrase wins and claims its span, so "septic shock" gives only
-       Septic shock — never Sepsis or Defibrillation as extra cards. */
-    var hay = famNorm(text), candidates = [];
-    GLOSSARY.forEach(function(entry){
-      entry[1].forEach(function(alias){
-        var needle = " " + alias.toLowerCase() + " ", from = 0, i;
-        while ((i = hay.indexOf(needle, from)) >= 0){
-          candidates.push({entry:entry, start:i + 1, end:i + 1 + alias.length, len:alias.length});
-          from = i + 1;
-        }
-      });
-    });
-    candidates.sort(function(a, b){ return b.len - a.len || a.start - b.start; });
-    var claimed = [], picked = [], seen = {};
-    candidates.forEach(function(c){
-      if (seen[c.entry[0]]) return;
-      for (var i = 0; i < claimed.length; i++)
-        if (c.start < claimed[i].end && claimed[i].start < c.end) return;
-      claimed.push(c); picked.push(c); seen[c.entry[0]] = true;
-    });
-    picked.sort(function(a, b){ return a.start - b.start; });
-    return picked.slice(0, 4).map(function(f){ return f.entry; });
-  }
-  function famCard(termLabel, plain, toLang, note){
-    var card = document.createElement("div");
-    card.className = "fam-card";
-    var term = document.createElement("div");
-    term.className = "fam-term"; term.setAttribute("dir", "auto"); term.textContent = termLabel;
-    var body = document.createElement("div");
-    body.className = "fam-plain"; body.setAttribute("dir", "auto");
-    body.lang = toLang.code; body.textContent = plain;
-    card.appendChild(term); card.appendChild(body);
-    if (note){
-      var n = document.createElement("p");
-      n.className = "note"; n.setAttribute("dir", "auto");
-      n.style.cssText = "margin:8px 0 0;color:var(--amber);font-size:13.5px;font-weight:750;line-height:1.6";
-      n.textContent = note;
-      card.appendChild(n);
-    }
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "fam-speak";
-    btn.innerHTML = icon("wave") + "<span></span>";
-    btn.querySelector("span").textContent = fam().speak;
-    btn.addEventListener("click", function(){ speak(plain, toLang, function(){}); });
-    card.appendChild(btn);
-    return card;
-  }
-  function explainFamily(){
-    if (famBusy) return;
-    var text = $("famInput").value.trim();
-    var status = $("famStatus"), result = $("famResult");
-    status.className = ""; status.textContent = "";
-    if (!text){ status.className = "err"; status.textContent = fam().placeholder; return; }
-    var from = langByCode($("famFrom").value), to = langByCode($("famTo").value);
-    famFromCode = from.code; famToCode = to.code;
-    var matches = famMatches(text);
-    famBusy = true;
-    $("famExplain").disabled = true;
-    status.textContent = fam().working;
-    result.innerHTML = "";
-    function done(){ famBusy = false; $("famExplain").disabled = false; status.textContent = ""; }
-    function fail(){ famBusy = false; $("famExplain").disabled = false; status.className = "err"; status.textContent = fam().failed; }
-    if (matches.length){
-      var chain = Promise.resolve();
-      matches.forEach(function(entry){
-        chain = chain.then(function(){
-          var plainP;
-          if (to.code === "ar") plainP = Promise.resolve(entry[3]);
-          else if (to.code === "en") plainP = Promise.resolve(entry[2]);
-          else plainP = translateText(entry[2], langByCode("en"), to);
-          return plainP.then(function(plain){
-            result.appendChild(famCard(entry[0], plain, to, null));
-          });
-        });
-      });
-      chain.then(done, fail);
-    } else {
-      var p = (from.code === to.code) ? Promise.resolve(text) : translateText(text, from, to);
-      p.then(function(out){
-        result.appendChild(famCard(text, out, to, fam().notFound));
-        done();
-      }, fail);
-    }
-  }
-  function renderFamily(){
-    var f = fam(), m = med();
-    if (!famFromCode) famFromCode = langA.code;
-    if (!famToCode) famToCode = langB.code;
-    $("famFromLabel").textContent = f.from;
-    $("famToLabel").textContent = f.to;
-    $("famInput").placeholder = f.placeholder;
-    $("famInput").setAttribute("aria-label", f.placeholder);
-    $("famExplain").textContent = f.explain;
-    $("famSafetyTitle").textContent = m.safetyT;
-    $("famSafetyText").textContent = m.safety;
-    [["famFrom", famFromCode], ["famTo", famToCode]].forEach(function(row){
-      var sel = $(row[0]);
-      var current = sel.value || row[1];
-      sel.innerHTML = "";
-      LANGS.forEach(function(l){
-        var o = document.createElement("option");
-        o.value = l.code;
-        o.textContent = l.flag + " " + l.label + " — " + langName(l);
-        sel.appendChild(o);
-      });
-      sel.value = current;
-    });
-    var ex = $("famExamples");
-    ex.innerHTML = "";
-    FAM_EXAMPLES.forEach(function(term){
-      var b = document.createElement("button");
-      b.type = "button"; b.textContent = term;
-      b.setAttribute("aria-label", f.examples + ": " + term);
-      b.addEventListener("click", function(){
-        $("famInput").value = term;
-        $("famFrom").value = "en"; famFromCode = "en";
-        explainFamily();
-      });
-      ex.appendChild(b);
-    });
-  }
-  $("famExplain").addEventListener("click", explainFamily);
-  $("famFrom").addEventListener("change", function(){ famFromCode = this.value; });
-  $("famTo").addEventListener("change", function(){ famToCode = this.value; });
-
   /* Render all medical UI in the interface language */
   function renderMedical(){
     var m = med();
@@ -5027,14 +3798,12 @@
         '<span class="mtext"><h2></h2>' + (mod.sub ? "<p></p>" : "") + '</span>' +
         '<span class="micon">' + icon(mod.icon) + "</span>";
       b.querySelector("h2").textContent = mod.homeName || mod.name;
-      var subText = mod.id === "eye" ? eye().sub : (mod.sub ? m[mod.sub] : "");
+      var subText = mod.sub ? m[mod.sub] : "";
       if (mod.sub) b.querySelector("p").textContent = subText;
       b.setAttribute("aria-label", mod.sub ? (mod.name + " — " + subText) : mod.name);
       b.addEventListener("click", function(){
         if (mod.id === "live") showScreen("live");
         else if (mod.id === "icu") showScreen("icu");
-        else if (mod.id === "eye") showScreen("eye");
-        else if (mod.id === "family") showScreen("family");
         else openBoard(mod.id);
       });
       list.appendChild(b);
@@ -5054,7 +3823,6 @@
     $("icuNote").textContent = m.icuNote;
     buildIcu();
     buildBoard();
-    renderEyeText();
     /* Clinical check labels */
     if ($("clinicalCheck").hidden){
       $("clinicalTitle").textContent = m.clinicalT;
@@ -5063,7 +3831,6 @@
     $("repeatSlow").textContent = m.repeatSlow;
     $("confirmClinical").textContent = m.confirmed;
     $("rejectClinical").textContent = m.askAgain;
-    renderFamily();
     /* Language sheet */
     var lg = $("langGrid");
     lg.innerHTML = "";
