@@ -462,20 +462,6 @@
   #autoToggle .auto-txt{display:flex; flex-direction:column; align-items:flex-start; gap:0; line-height:1.3; text-align:start}
   #autoSub{font-size:11.5px; font-weight:700; opacity:.92}
   body.conversing #autoToggle{background:var(--danger-soft); color:var(--danger); border:2px solid var(--danger)}
-  #clinicalCheck{background:var(--amber-soft); border:1.5px solid var(--amber); border-radius:15px; padding:10px 13px; flex:none}
-  #clinicalCheck[hidden]{display:none}
-  #clinicalCheck b{color:var(--amber); font-size:15px; font-weight:900}
-  #clinicalCheck p{margin:2px 0 0; font-size:13.5px; font-weight:600; line-height:1.55}
-  #clinicalChips{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
-  #clinicalChips:empty{display:none}
-  #clinicalChips span{background:var(--card); border:1px solid var(--amber); color:var(--ink);
-    border-radius:999px; padding:1px 10px; font-size:13px; font-weight:800; direction:ltr}
-  .clinical-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:9px}
-  .clinical-btns button{flex:1 1 30%; min-height:42px; border-radius:11px; cursor:pointer; font-family:inherit;
-    font-size:14px; font-weight:900; padding:5px 8px}
-  #repeatSlow{border:1.5px solid var(--amber); background:transparent; color:var(--amber)}
-  #confirmClinical{border:0; background:var(--amber); color:#241a02}
-  #rejectClinical{border:1.5px solid var(--danger); background:transparent; color:var(--danger)}
   /* ICU Bridge */
   .speak-row{display:flex; align-items:center; gap:9px; flex:none}
   .speak-row .lbl2{font-size:14px; font-weight:800; color:var(--muted); white-space:nowrap}
@@ -627,7 +613,7 @@
     #tagline{display:none}
   }
 
-  /* ===== Install prompt: overlay covering the Clinical safety strip only ===== */
+  /* ===== Install prompt: overlay covering the Disclaimer strip only ===== */
   #installCard{
     flex:none; width:100%; margin:2px 0;
     background:#f4f8fb; color:#12233d; border:1.5px solid #19b8a6; border-radius:14px;
@@ -723,12 +709,15 @@
     #tagline{display:none}
   }
 
-  /* ===== Install card covers Clinical safety — and nothing else =====
-     The safety strip stays in flow and sets the height; the install card is
+  /* ===== Install card covers the Disclaimer — and nothing else =====
+     The Disclaimer strip stays in flow and sets the height; the install card is
      absolutely positioned over it (inset:0), so it never sits under or
-     touches the four modules, and hiding it reveals the safety strip in the
+     touches the four modules, and hiding it reveals the Disclaimer in the
      exact same place with no layout shift. */
   #safetyWrap{position:relative; flex:none; width:100%}
+  #safetyStrip{direction:ltr; text-align:left}
+  #safetyStrip p{margin:0}
+  #safetyStrip b{font-size:inherit}
   #homeScreen .safety{width:100%; min-height:74px; align-items:center}
   #installCard{
     position:absolute; inset:0; z-index:5;
@@ -746,7 +735,7 @@
   #installBtn{padding:4px 18px; font-size:15px}
   #installLater{padding:4px 14px; font-size:14px}
   /* iPhone / in-app steps live in their own sheet, opened only after the
-     install card has disappeared completely from over Clinical safety. */
+     install card has disappeared completely from over the Disclaimer. */
   #installSteps{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:11px}
   #installSteps li{display:flex; gap:11px; align-items:flex-start; font-size:16px; font-weight:700; line-height:1.5}
   #installSteps .n{flex:none; width:27px; height:27px; border-radius:50%; background:#0a8a6a; color:#fff;
@@ -791,13 +780,13 @@
       <img src="assets/no-worry-bridge.jpg" alt="No Worry Bridge — doctor and patient communicating by phone. Every Patient Deserves to Be Heard. Developed by Ashraf Heikal">
     </div>
     <nav id="moduleList" aria-label="No Worry Bridge"></nav>
-    <!-- Install card overlays the Clinical safety strip exactly: same place,
+    <!-- Install card overlays the Disclaimer strip exactly: same place,
          same size, never under or touching the four modules. Choosing
-         Install or Later removes it and reveals the safety strip. -->
+         Install or Later removes it and reveals the Disclaimer. -->
     <div id="safetyWrap">
-      <div class="safety" id="safetyStrip" role="note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></svg>
-        <div><b id="safetyTitle">Clinical safety</b><p id="safetyText"></p></div>
+      <div class="safety" id="safetyStrip" role="note" lang="en" dir="ltr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+        <p><b>Disclaimer:</b> No Worry Bridge supports communication only and does not replace a qualified interpreter or clinical judgment. Always confirm the patient understands before treatment decisions.</p>
       </div>
       <div id="installCard" role="dialog" aria-labelledby="installTitle" hidden>
         <div class="install-top">
@@ -846,16 +835,6 @@
       <span class="auto-txt"><span id="autoText">Auto conversation</span><span id="autoSub"></span></span>
     </button>
 
-    <div id="clinicalCheck" role="alert" hidden>
-      <b id="clinicalTitle">Clinical check needed</b>
-      <p id="clinicalText"></p>
-      <div id="clinicalChips"></div>
-      <div class="clinical-btns">
-        <button id="repeatSlow" type="button">Repeat slowly</button>
-        <button id="confirmClinical" type="button">Confirmed by staff</button>
-        <button id="rejectClinical" type="button">Not correct — ask again</button>
-      </div>
-    </div>
 
     <div id="result">
       <div id="placeholder">Choose both languages — each person taps their own microphone</div>
@@ -1049,7 +1028,7 @@
     <p id="clearNote"></p>
   </section>
   <!-- iPhone / in-app install steps: shown only after the install card has
-       disappeared completely, so the card never stays over Clinical safety. -->
+       disappeared completely, so the card never stays over the Disclaimer. -->
   <section class="sheet" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle" hidden>
     <div class="sheet-head">
       <h2 id="installSheetTitle">Install No Worry Bridge</h2>
@@ -2070,7 +2049,6 @@
     text = (text || "").trim();
     if (state !== "listening" || !text) return;
     var gen = ++generation;
-    var speechConf = session ? session.confMin : null;
     state = "translating";
     stopSession();
     setLive("");
@@ -2085,49 +2063,12 @@
       if (gen !== generation || state !== "translating") return; /* اتلغت */
       curEx.trans = out;
       addHistory(text, out, from, to, "voice");
-      var needsSafety = clinicalScan(text, out, to, speechConf, null, null);
       state = "speaking";
       renderControls();
       setOrb("speaking", otherSide(fromSide));
       setStatus("speaking");
       speak(out, to, function(){
         if (gen !== generation || state !== "speaking") return;
-        if (needsSafety && lastClinical){
-          /* Mandatory read-back/confirmation before the conversation continues */
-          statusEl.textContent = med().clinicalT;
-          statusEl.className = "err";
-          lastClinical.onConfirm = function(){
-            if (gen !== generation) return;
-            if (mode !== "auto"){
-              state = "idle"; mode = null; pendingTurn = null;
-              releaseWakeLock(); setStatus(null); renderControls();
-              return;
-            }
-            turn = pendingTurn || otherSide(fromSide);
-            pendingTurn = null;
-            state = "listening";
-            setOrb("listening", turn);
-            setStatus("listening", "live-" + turn, turnLang());
-            renderControls();
-            startListening();
-          };
-          lastClinical.onReject = function(){
-            if (gen !== generation) return;
-            if (mode !== "auto"){
-              state = "idle"; mode = null; pendingTurn = null;
-              releaseWakeLock(); setStatus(null); renderControls();
-              return;
-            }
-            turn = fromSide; pendingTurn = null;
-            state = "listening";
-            setOrb("listening", turn);
-            setStatus("listening", "live-" + turn, turnLang());
-            renderControls();
-            startListening();
-          };
-          renderControls();
-          return;
-        }
         if (mode !== "auto"){
           state = "idle";
           mode = null;
@@ -2241,8 +2182,6 @@
     cancelSpeech();
     releaseWakeLock();
     setLive("");
-    $("clinicalCheck").hidden = true;
-    if (typeof lastClinical !== "undefined") lastClinical = null;
     setStatus(statusKey || null, statusKey ? "err" : "");
     renderControls();
   }
@@ -2629,23 +2568,8 @@
       camTrans = out;
       camTransLang = to;
       addHistory(text, out, from, to, "camera");
-      var needsSafety = clinicalScan(text, out, to, null, null, null);
       setCamStatus("", false, false, 0);
       renderCamera();
-      if (needsSafety && lastClinical){
-        prevEx = curEx;
-        curEx = {fromSide: camSourceSide, fromLang: from, toLang: to, orig: text, trans: out};
-        closeSheet(false);
-        renderExchanges();
-        statusEl.textContent = med().clinicalT;
-        statusEl.className = "err";
-        lastClinical.onConfirm = function(){
-          setStatus("speaking");
-          speak(out, to, function(){ if (state === "idle") setStatus(null); });
-        };
-        lastClinical.onReject = function(){ openSheet("cam"); };
-        return;
-      }
       if (speakIt) speak(out, to, function(){});
     }).catch(function(){
       if (gen !== camGen) return;
@@ -2692,7 +2616,7 @@
   /* ===== VoiceBridge medical modules ===== */
   var MED = {
     en:{tag:"Universal Medical Communication",back:"Back",language:"Language",chooseLang:"Choose interface language",
-      safetyT:"Clinical safety",safety:"Accuracy first for medicines, doses, allergies and medical instructions. Do not rely on this app alone for critical clinical decisions — confirm with a human.",
+     
       liveSub:"Real-time multilingual voice translation",signSub:"Sign language and deaf communication",
       icuSub:"Non-verbal and intubated patient communication",visualSub:"Pictograms, pain maps and visual boards",
       icuTitle:"ICU Patient Communication",icuSelect:"Select what you need",speakIn:"Speak in",
@@ -2700,8 +2624,8 @@
       nurseAlert:"NURSE ALERT — breathing difficulty",ack:"Staff acknowledged",
       icuPlace:"Tap a picture to communicate",painQ:"How severe is the pain?",painLevel:"Pain level {n} out of 10.",
       boardPlace:"Tap a phrase",typeHere:"Type a message to show in large text",showBig:"Show large",flash:"Visual alert",
-      clinicalT:"Clinical check needed",clinical:"Verify the medicine name, dose, numbers and allergy information with a human before acting.",
-      repeatSlow:"Repeat slowly",confirmed:"Confirmed by staff",origLabel:"Original",transLabel:"Translation",confT:"Low confidence — confirm",confText:"Speech recognition confidence is low. Please repeat and confirm before acting.",mustConfirm:"Mandatory confirmation: a number, dose, allergy or consent was detected. Read it back slowly and confirm with staff before continuing.",askAgain:"Not correct — ask again",autoSub:"Automatic conversation — tap once, then just talk",
+     
+      origLabel:"Original",transLabel:"Translation",autoSub:"Automatic conversation — tap once, then just talk",
       icu:{nurse:["Call the nurse", "Please call the nurse."],doctor:["Call the doctor", "Please call the doctor."],medicine:["I need my medicine", "I need my medicine, please."],nausea:["I feel nauseous", "I feel nauseous. I may vomit."],blanket:["I need a blanket", "I need a blanket, please."],pillow:["Adjust my pillow", "Please adjust my pillow."],situp:["Help me sit up", "Please help me sit up."],mouthcare:["Clean my mouth", "Please clean my mouth."],breathing:["Breathing difficulty","I have difficulty breathing. Please help me now."],pain:["I have pain","I have pain."],
         water:["I need water","I need water, please."],suction:["I need suction","I need suction, please."],
         position:["Change my position","Please change my position."],hot:["I feel hot","I feel hot."],
@@ -2711,7 +2635,7 @@
       visual:{eye:"My eye hurts.",ear:"My ear hurts.",throat:"My throat hurts.",neck:"My neck hurts.",shoulder:"My shoulder hurts.",hand:"My hand hurts.",foot:"My foot hurts.",tooth:"My tooth hurts.",head:"My head hurts.",chest:"My chest hurts.",abdomen:"My abdomen hurts.",back:"My back hurts.",
         arm:"My arm hurts.",leg:"My leg hurts.",toilet:"I need the toilet.",sleep:"I want to rest / sleep.",wudu:"I want to make wudu (ablution), please.",prayer:"I want to pray, please."}},
     ar:{tag:"تواصل طبي شامل",back:"رجوع",language:"اللغة",chooseLang:"اختر لغة الواجهة",
-      safetyT:"سلامة سريرية",safety:"الأولوية لدقة الأدوية والجرعات والحساسية والتعليمات الطبية. لا تعتمد على التطبيق وحده في القرارات السريرية الحرجة — أكّد مع إنسان.",
+     
       liveSub:"ترجمة صوتية فورية متعددة اللغات",signSub:"لغة الإشارة والتواصل مع الصم",
       icuSub:"تواصل المريض غير القادر على الكلام والموصول بجهاز تنفس",visualSub:"صور توضيحية وخريطة ألم ولوحات بصرية",
       icuTitle:"تواصل مريض العناية المركزة",icuSelect:"اختر ما تحتاجه",speakIn:"النطق بـ",
@@ -2719,8 +2643,8 @@
       nurseAlert:"تنبيه تمريض — صعوبة تنفس",ack:"تم الاستلام من الطاقم",
       icuPlace:"اضغط على صورة للتواصل",painQ:"ما شدة الألم؟",painLevel:"مستوى الألم {n} من 10.",
       boardPlace:"اضغط على عبارة",typeHere:"اكتب رسالة لعرضها بخط كبير",showBig:"اعرض بخط كبير",flash:"تنبيه بصري",
-      clinicalT:"يلزم تحقق سريري",clinical:"تحقق من اسم الدواء والجرعة والأرقام ومعلومات الحساسية مع إنسان قبل التصرف.",
-      repeatSlow:"كرر ببطء",confirmed:"أكّده الطاقم",origLabel:"النص الأصلي",transLabel:"الترجمة",confT:"ثقة منخفضة — أكّد",confText:"ثقة التعرف على الكلام منخفضة. كرر الكلام وأكّده قبل التصرف.",mustConfirm:"تأكيد إلزامي: تم رصد رقم أو جرعة أو حساسية أو موافقة. أعد القراءة ببطء وأكّد مع الطاقم قبل المتابعة.",askAgain:"غير صحيح — اسأل مرة أخرى",autoSub:"محادثة تلقائية — اضغط مرة واحدة ثم تحدث",
+     
+      origLabel:"النص الأصلي",transLabel:"الترجمة",autoSub:"محادثة تلقائية — اضغط مرة واحدة ثم تحدث",
       icu:{nurse:["نادوا التمريض", "نادوا التمريض من فضلكم."],doctor:["نادوا الدكتور", "نادوا الدكتور من فضلكم."],medicine:["عايز الدوا بتاعي", "عايز الدوا بتاعي من فضلكم."],nausea:["حاسس بغثيان", "حاسس بغثيان وممكن أرجّع."],blanket:["عايز بطانية", "عايز بطانية من فضلكم."],pillow:["ظبطوا المخدة", "ظبطوا المخدة من فضلكم."],situp:["ساعدوني أقعد", "ساعدوني أقعد من فضلكم."],mouthcare:["نضفوا بقي", "نضفوا بقي من فضلكم."],breathing:["صعوبة في التنفس","عندي صعوبة في التنفس. ساعدوني فورًا من فضلكم."],pain:["عندي ألم","عندي ألم."],
         water:["عايز مية","عايز مية من فضلكم."],suction:["عايز شفط","محتاج شفط من فضلكم."],
         position:["غيّروا وضعي","غيّروا وضعي من فضلكم."],hot:["حران","أنا حران."],
@@ -2730,7 +2654,7 @@
       visual:{eye:"عيني بتوجعني.",ear:"ودني بتوجعني.",throat:"زوري بيوجعني.",neck:"رقبتي بتوجعني.",shoulder:"كتفي بيوجعني.",hand:"إيدي بتوجعني.",foot:"قدمي بتوجعني.",tooth:"ضرسي بيوجعني.",head:"رأسي يؤلمني.",chest:"صدري يؤلمني.",abdomen:"بطني تؤلمني.",back:"ظهري يؤلمني.",
         arm:"ذراعي تؤلمني.",leg:"ساقي تؤلمني.",toilet:"أحتاج إلى الحمام.",sleep:"أريد أن أرتاح / أنام.",wudu:"عايز أتوضى من فضلكم.",prayer:"عايز أصلي من فضلكم."}},
     de:{tag:"Universelle medizinische Kommunikation",back:"Zurück",language:"Sprache",chooseLang:"Oberflächensprache wählen",
-      safetyT:"Klinische Sicherheit",safety:"Genauigkeit zuerst bei Medikamenten, Dosierungen, Allergien und medizinischen Anweisungen. Verlassen Sie sich bei kritischen klinischen Entscheidungen nicht allein auf diese App — Bestätigung durch einen Menschen.",
+     
       liveSub:"Mehrsprachige Sprachübersetzung in Echtzeit",signSub:"Gebärdensprache und Kommunikation mit Gehörlosen",
       icuSub:"Kommunikation für nicht sprechende und intubierte Patienten",visualSub:"Piktogramme, Schmerzkarten und Bildtafeln",
       icuTitle:"Kommunikation auf der Intensivstation",icuSelect:"Wählen Sie, was Sie brauchen",speakIn:"Vorlesen auf",
@@ -2738,8 +2662,8 @@
       nurseAlert:"PFLEGEALARM — Atemnot",ack:"Vom Personal bestätigt",
       icuPlace:"Tippen Sie auf ein Bild",painQ:"Wie stark ist der Schmerz?",painLevel:"Schmerzstärke {n} von 10.",
       boardPlace:"Tippen Sie auf einen Satz",typeHere:"Nachricht eingeben, um sie groß zu zeigen",showBig:"Groß zeigen",flash:"Visueller Alarm",
-      clinicalT:"Klinische Prüfung nötig",clinical:"Medikamentenname, Dosis, Zahlen und Allergieangaben vor dem Handeln mit einem Menschen prüfen.",
-      repeatSlow:"Langsam wiederholen",confirmed:"Vom Personal bestätigt",origLabel:"Original",transLabel:"Übersetzung",confT:"Niedrige Sicherheit — bestätigen",confText:"Die Sicherheit der Spracherkennung ist niedrig. Bitte wiederholen und vor dem Handeln bestätigen.",mustConfirm:"Pflichtbestätigung: Eine Zahl, Dosis, Allergie oder Einwilligung wurde erkannt. Langsam vorlesen und vor dem Fortfahren mit dem Personal bestätigen.",askAgain:"Nicht korrekt — erneut fragen",autoSub:"Automatische Unterhaltung — einmal tippen, dann einfach sprechen",
+     
+      origLabel:"Original",transLabel:"Übersetzung",autoSub:"Automatische Unterhaltung — einmal tippen, dann einfach sprechen",
       icu:{nurse:["Pflege rufen", "Bitte rufen Sie die Pflegekraft."],doctor:["Arzt rufen", "Bitte rufen Sie den Arzt."],medicine:["Ich brauche meine Medizin", "Ich brauche bitte meine Medizin."],nausea:["Mir ist übel", "Mir ist übel. Ich muss mich vielleicht übergeben."],blanket:["Ich brauche eine Decke", "Ich brauche bitte eine Decke."],pillow:["Kissen richten", "Bitte richten Sie mein Kissen."],situp:["Helfen Sie mir aufzusetzen", "Bitte helfen Sie mir, mich aufzusetzen."],mouthcare:["Mund reinigen", "Bitte reinigen Sie meinen Mund."],breathing:["Atemnot","Ich habe Atemnot. Bitte helfen Sie mir sofort."],pain:["Ich habe Schmerzen","Ich habe Schmerzen."],
         water:["Ich brauche Wasser","Ich brauche Wasser, bitte."],suction:["Ich brauche Absaugen","Ich muss abgesaugt werden, bitte."],
         position:["Lage ändern","Bitte ändern Sie meine Lage."],hot:["Mir ist heiß","Mir ist heiß."],
@@ -2749,7 +2673,7 @@
       visual:{eye:"Mein Auge tut weh.",ear:"Mein Ohr tut weh.",throat:"Mein Hals tut weh.",neck:"Mein Nacken tut weh.",shoulder:"Meine Schulter tut weh.",hand:"Meine Hand tut weh.",foot:"Mein Fuß tut weh.",tooth:"Mein Zahn tut weh.",head:"Mein Kopf tut weh.",chest:"Meine Brust tut weh.",abdomen:"Mein Bauch tut weh.",back:"Mein Rücken tut weh.",
         arm:"Mein Arm tut weh.",leg:"Mein Bein tut weh.",toilet:"Ich muss auf die Toilette.",sleep:"Ich möchte mich ausruhen / schlafen.",wudu:"Ich möchte bitte die rituelle Waschung (Wudu) machen.",prayer:"Ich möchte bitte beten."}},
     fr:{tag:"Communication médicale universelle",back:"Retour",language:"Langue",chooseLang:"Choisir la langue de l'interface",
-      safetyT:"Sécurité clinique",safety:"Précision d'abord pour les médicaments, les doses, les allergies et les instructions médicales. Ne vous fiez pas uniquement à cette application pour les décisions cliniques critiques — confirmation par un humain.",
+     
       liveSub:"Traduction vocale multilingue en temps réel",signSub:"Langue des signes et communication avec les sourds",
       icuSub:"Communication du patient non verbal et intubé",visualSub:"Pictogrammes, cartes de douleur et tableaux visuels",
       icuTitle:"Communication du patient en réanimation",icuSelect:"Choisissez ce qu'il vous faut",speakIn:"Lire en",
@@ -2757,8 +2681,8 @@
       nurseAlert:"ALERTE SOIGNANT — difficulté respiratoire",ack:"Reçu par le personnel",
       icuPlace:"Touchez une image pour communiquer",painQ:"Quelle est l'intensité de la douleur ?",painLevel:"Douleur niveau {n} sur 10.",
       boardPlace:"Touchez une phrase",typeHere:"Écrivez un message à afficher en grand",showBig:"Afficher en grand",flash:"Alerte visuelle",
-      clinicalT:"Vérification clinique requise",clinical:"Vérifiez le nom du médicament, la dose, les chiffres et les allergies avec un humain avant d'agir.",
-      repeatSlow:"Répéter lentement",confirmed:"Confirmé par le personnel",origLabel:"Original",transLabel:"Traduction",confT:"Confiance faible — confirmer",confText:"La confiance de la reconnaissance vocale est faible. Veuillez répéter et confirmer avant d’agir.",mustConfirm:"Confirmation obligatoire : un nombre, une dose, une allergie ou un consentement a été détecté. Relisez lentement et confirmez avec le personnel avant de continuer.",askAgain:"Incorrect — redemander",autoSub:"Conversation automatique — touchez une fois, puis parlez",
+     
+      origLabel:"Original",transLabel:"Traduction",autoSub:"Conversation automatique — touchez une fois, puis parlez",
       icu:{nurse:["Appeler l'infirmier", "Appelez l'infirmier, s'il vous plaît."],doctor:["Appeler le médecin", "Appelez le médecin, s'il vous plaît."],medicine:["Je veux mon médicament", "Je veux mon médicament, s'il vous plaît."],nausea:["J'ai la nausée", "J'ai la nausée. Je risque de vomir."],blanket:["Je veux une couverture", "Je veux une couverture, s'il vous plaît."],pillow:["Ajuster mon oreiller", "Ajustez mon oreiller, s'il vous plaît."],situp:["Aidez-moi à m'asseoir", "Aidez-moi à m'asseoir, s'il vous plaît."],mouthcare:["Nettoyer ma bouche", "Nettoyez ma bouche, s'il vous plaît."],breathing:["Difficulté respiratoire","J'ai du mal à respirer. Aidez-moi tout de suite, s'il vous plaît."],pain:["J'ai mal","J'ai mal."],
         water:["Je veux de l'eau","Je veux de l'eau, s'il vous plaît."],suction:["Aspiration","J'ai besoin d'une aspiration, s'il vous plaît."],
         position:["Changer ma position","Changez ma position, s'il vous plaît."],hot:["J'ai chaud","J'ai chaud."],
@@ -2768,7 +2692,7 @@
       visual:{eye:"J'ai mal à l'œil.",ear:"J'ai mal à l'oreille.",throat:"J'ai mal à la gorge.",neck:"J'ai mal au cou.",shoulder:"J'ai mal à l'épaule.",hand:"J'ai mal à la main.",foot:"J'ai mal au pied.",tooth:"J'ai mal à la dent.",head:"J'ai mal à la tête.",chest:"J'ai mal à la poitrine.",abdomen:"J'ai mal au ventre.",back:"J'ai mal au dos.",
         arm:"J'ai mal au bras.",leg:"J'ai mal à la jambe.",toilet:"Je dois aller aux toilettes.",sleep:"Je veux me reposer / dormir.",wudu:"Je veux faire les ablutions (wudu), s'il vous plaît.",prayer:"Je veux prier, s'il vous plaît."}},
     tr:{tag:"Evrensel Tıbbi İletişim",back:"Geri",language:"Dil",chooseLang:"Arayüz dilini seçin",
-      safetyT:"Klinik güvenlik",safety:"İlaçlar, dozlar, alerjiler ve tıbbi talimatlarda önce doğruluk. Kritik klinik kararlarda yalnızca bu uygulamaya güvenmeyin — bir insanla doğrulayın.",
+     
       liveSub:"Gerçek zamanlı çok dilli sesli çeviri",signSub:"İşaret dili ve işitme engellilerle iletişim",
       icuSub:"Konuşamayan ve entübe hasta iletişimi",visualSub:"Piktogramlar, ağrı haritaları ve görsel panolar",
       icuTitle:"Yoğun Bakım Hasta İletişimi",icuSelect:"İhtiyacınızı seçin",speakIn:"Seslendir",
@@ -2776,8 +2700,8 @@
       nurseAlert:"HEMŞİRE UYARISI — nefes darlığı",ack:"Personel onayladı",
       icuPlace:"İletişim için bir resme dokunun",painQ:"Ağrı ne kadar şiddetli?",painLevel:"Ağrı düzeyi 10 üzerinden {n}.",
       boardPlace:"Bir cümleye dokunun",typeHere:"Büyük göstermek için mesaj yazın",showBig:"Büyük göster",flash:"Görsel uyarı",
-      clinicalT:"Klinik kontrol gerekli",clinical:"Harekete geçmeden önce ilaç adı, doz, sayılar ve alerji bilgisini bir insanla doğrulayın.",
-      repeatSlow:"Yavaş tekrarla",confirmed:"Personel onayladı",origLabel:"Orijinal",transLabel:"Çeviri",confT:"Düşük güven — doğrulayın",confText:"Konuşma tanıma güveni düşük. Lütfen tekrarlayın ve işlem yapmadan önce doğrulayın.",mustConfirm:"Zorunlu doğrulama: Bir sayı, doz, alerji veya onam algılandı. Devam etmeden önce yavaşça geri okuyun ve personelle doğrulayın.",askAgain:"Doğru değil — tekrar sorun",autoSub:"Otomatik konuşma — bir kez dokunun, sonra konuşun",
+     
+      origLabel:"Orijinal",transLabel:"Çeviri",autoSub:"Otomatik konuşma — bir kez dokunun, sonra konuşun",
       icu:{nurse:["Hemşireyi çağırın", "Lütfen hemşireyi çağırın."],doctor:["Doktoru çağırın", "Lütfen doktoru çağırın."],medicine:["İlacımı istiyorum", "Lütfen ilacımı verin."],nausea:["Midem bulanıyor", "Midem bulanıyor. Kusabilirim."],blanket:["Battaniye istiyorum", "Lütfen battaniye verin."],pillow:["Yastığımı düzeltin", "Lütfen yastığımı düzeltin."],situp:["Oturmama yardım edin", "Lütfen oturmama yardım edin."],mouthcare:["Ağzımı temizleyin", "Lütfen ağzımı temizleyin."],breathing:["Nefes darlığı","Nefes almakta zorlanıyorum. Lütfen hemen yardım edin."],pain:["Ağrım var","Ağrım var."],
         water:["Su istiyorum","Su istiyorum, lütfen."],suction:["Aspirasyon istiyorum","Aspirasyon istiyorum, lütfen."],
         position:["Pozisyonumu değiştirin","Lütfen pozisyonumu değiştirin."],hot:["Sıcak hissediyorum","Sıcak hissediyorum."],
@@ -2787,7 +2711,7 @@
       visual:{eye:"Gözüm ağrıyor.",ear:"Kulağım ağrıyor.",throat:"Boğazım ağrıyor.",neck:"Boynum ağrıyor.",shoulder:"Omzum ağrıyor.",hand:"Elim ağrıyor.",foot:"Ayağım ağrıyor.",tooth:"Dişim ağrıyor.",head:"Başım ağrıyor.",chest:"Göğsüm ağrıyor.",abdomen:"Karnım ağrıyor.",back:"Sırtım ağrıyor.",
         arm:"Kolum ağrıyor.",leg:"Bacağım ağrıyor.",toilet:"Tuvalete gitmem gerekiyor.",sleep:"Dinlenmek / uyumak istiyorum.",wudu:"Abdest almak istiyorum, lütfen.",prayer:"Namaz kılmak istiyorum, lütfen."}},
     ur:{tag:"عالمگیر طبی رابطہ",back:"واپس",language:"زبان",chooseLang:"انٹرفیس کی زبان منتخب کریں",
-      safetyT:"طبی حفاظت",safety:"ادویات، خوراک، الرجی اور طبی ہدایات میں درستگی سب سے پہلے۔ اہم طبی فیصلوں میں صرف اس ایپ پر بھروسا نہ کریں — کسی انسان سے تصدیق کریں۔",
+     
       liveSub:"فوری کثیر لسانی آواز ترجمہ",signSub:"اشاروں کی زبان اور بہروں سے رابطہ",
       icuSub:"بول نہ سکنے والے اور وینٹی لیٹر پر مریض کا رابطہ",visualSub:"تصویری نشانات، درد کا نقشہ اور بصری بورڈ",
       icuTitle:"آئی سی یو مریض رابطہ",icuSelect:"اپنی ضرورت منتخب کریں",speakIn:"اس زبان میں سنائیں",
@@ -2795,8 +2719,8 @@
       nurseAlert:"نرس الرٹ — سانس کی تکلیف",ack:"عملے نے وصول کیا",
       icuPlace:"رابطے کے لیے تصویر دبائیں",painQ:"درد کتنا شدید ہے؟",painLevel:"درد کی سطح 10 میں سے {n}۔",
       boardPlace:"کوئی جملہ دبائیں",typeHere:"بڑے حروف میں دکھانے کے لیے پیغام لکھیں",showBig:"بڑا دکھائیں",flash:"بصری الرٹ",
-      clinicalT:"طبی تصدیق ضروری ہے",clinical:"عمل سے پہلے دوا کا نام، خوراک، اعداد اور الرجی کی معلومات کسی انسان سے تصدیق کریں۔",
-      repeatSlow:"آہستہ دہرائیں",confirmed:"عملے نے تصدیق کی",origLabel:"اصل متن",transLabel:"ترجمہ",confT:"کم اعتماد — تصدیق کریں",confText:"آواز کی شناخت کا اعتماد کم ہے۔ براہ کرم دہرائیں اور عمل سے پہلے تصدیق کریں۔",mustConfirm:"لازمی تصدیق: کوئی عدد، خوراک، الرجی یا رضامندی معلوم ہوئی ہے۔ آہستہ دوبارہ پڑھیں اور جاری رکھنے سے پہلے عملے سے تصدیق کریں۔",askAgain:"درست نہیں — دوبارہ پوچھیں",autoSub:"خودکار گفتگو — ایک بار دبائیں، پھر بولیں",
+     
+      origLabel:"اصل متن",transLabel:"ترجمہ",autoSub:"خودکار گفتگو — ایک بار دبائیں، پھر بولیں",
       icu:{nurse:["نرس کو بلائیں", "براہ کرم نرس کو بلائیں۔"],doctor:["ڈاکٹر کو بلائیں", "براہ کرم ڈاکٹر کو بلائیں۔"],medicine:["مجھے اپنی دوا چاہیے", "براہ کرم مجھے میری دوا دیں۔"],nausea:["مجھے متلی ہو رہی ہے", "مجھے متلی ہو رہی ہے۔ شاید قے ہو جائے۔"],blanket:["مجھے کمبل چاہیے", "براہ کرم مجھے کمبل دیں۔"],pillow:["میرا تکیہ ٹھیک کریں", "براہ کرم میرا تکیہ ٹھیک کریں۔"],situp:["مجھے بٹھانے میں مدد کریں", "براہ کرم مجھے بٹھانے میں مدد کریں۔"],mouthcare:["میرا منہ صاف کریں", "براہ کرم میرا منہ صاف کریں۔"],breathing:["سانس کی تکلیف","مجھے سانس لینے میں تکلیف ہے۔ براہ کرم فوراً مدد کریں۔"],pain:["مجھے درد ہے","مجھے درد ہے۔"],
         water:["مجھے پانی چاہیے","مجھے پانی چاہیے، براہ کرم۔"],suction:["مجھے سکشن چاہیے","مجھے سکشن چاہیے، براہ کرم۔"],
         position:["میری پوزیشن بدلیں","براہ کرم میری پوزیشن بدلیں۔"],hot:["مجھے گرمی لگ رہی ہے","مجھے گرمی لگ رہی ہے۔"],
@@ -2806,7 +2730,7 @@
       visual:{eye:"میری آنکھ میں درد ہے۔",ear:"میرے کان میں درد ہے۔",throat:"میرے گلے میں درد ہے۔",neck:"میری گردن میں درد ہے۔",shoulder:"میرے کندھے میں درد ہے۔",hand:"میرے ہاتھ میں درد ہے۔",foot:"میرے پاؤں میں درد ہے۔",tooth:"میرے دانت میں درد ہے۔",head:"میرے سر میں درد ہے۔",chest:"میرے سینے میں درد ہے۔",abdomen:"میرے پیٹ میں درد ہے۔",back:"میری کمر میں درد ہے۔",
         arm:"میرے بازو میں درد ہے۔",leg:"میری ٹانگ میں درد ہے۔",toilet:"مجھے بیت الخلا جانا ہے۔",sleep:"میں آرام / سونا چاہتا ہوں۔",wudu:"براہ کرم، میں وضو کرنا چاہتا ہوں۔",prayer:"براہ کرم، میں نماز پڑھنا چاہتا ہوں۔"}},
     zh:{tag:"通用医疗沟通",back:"返回",language:"语言",chooseLang:"选择界面语言",
-      safetyT:"临床安全",safety:"药物、剂量、过敏和医疗说明的准确性优先。关键临床决定不要只依赖本应用——请由人确认。",
+     
       liveSub:"实时多语言语音翻译",signSub:"手语和聋人沟通",
       icuSub:"无法说话和插管患者的沟通",visualSub:"图示、疼痛图和视觉板",
       icuTitle:"ICU患者沟通",icuSelect:"选择您的需要",speakIn:"朗读语言",
@@ -2814,8 +2738,8 @@
       nurseAlert:"护士警报——呼吸困难",ack:"工作人员已确认",
       icuPlace:"点击图片进行沟通",painQ:"疼痛有多严重？",painLevel:"疼痛程度 {n}/10。",
       boardPlace:"点击一个短语",typeHere:"输入要大字显示的信息",showBig:"大字显示",flash:"视觉警报",
-      clinicalT:"需要临床核对",clinical:"行动前请由人核对药名、剂量、数字和过敏信息。",
-      repeatSlow:"慢速重复",confirmed:"工作人员已确认",origLabel:"原文",transLabel:"翻译",confT:"置信度低——请确认",confText:"语音识别置信度较低。请重复并在采取行动前确认。",mustConfirm:"强制确认：检测到数字、剂量、过敏或同意。继续前请缓慢复述，并与工作人员确认。",askAgain:"不正确——重新询问",autoSub:"自动对话——点一次，然后说话",
+     
+      origLabel:"原文",transLabel:"翻译",autoSub:"自动对话——点一次，然后说话",
       icu:{nurse:["叫护士", "请叫护士。"],doctor:["叫医生", "请叫医生。"],medicine:["我需要我的药", "请给我我的药。"],nausea:["我恶心", "我恶心，可能会吐。"],blanket:["我需要毯子", "请给我一条毯子。"],pillow:["调整我的枕头", "请调整我的枕头。"],situp:["帮我坐起来", "请帮我坐起来。"],mouthcare:["清洁我的口腔", "请清洁我的口腔。"],breathing:["呼吸困难","我呼吸困难。请立即帮助我。"],pain:["我疼痛","我疼痛。"],
         water:["我需要水","请给我水。"],suction:["我需要吸痰","请给我吸痰。"],
         position:["改变我的体位","请改变我的体位。"],hot:["我觉得热","我觉得热。"],
@@ -2825,7 +2749,7 @@
       visual:{eye:"我眼睛疼。",ear:"我耳朵疼。",throat:"我喉咙疼。",neck:"我脖子疼。",shoulder:"我肩膀疼。",hand:"我手疼。",foot:"我脚疼。",tooth:"我牙疼。",head:"我头疼。",chest:"我胸口疼。",abdomen:"我肚子疼。",back:"我背疼。",
         arm:"我手臂疼。",leg:"我腿疼。",toilet:"我需要上厕所。",sleep:"我想休息/睡觉。",wudu:"请让我做小净（净礼）。",prayer:"请让我礼拜。"}},
     es:{tag:"Comunicación Médica Universal",back:"Atrás",language:"Idioma",chooseLang:"Elige el idioma de la interfaz",
-      safetyT:"Seguridad clínica",safety:"Precisión primero en medicamentos, dosis, alergias e instrucciones médicas. No te fíes solo de esta app para decisiones clínicas críticas — confirmación humana.",
+     
       liveSub:"Traducción de voz multilingüe en tiempo real",signSub:"Lengua de señas y comunicación con personas sordas",
       icuSub:"Comunicación del paciente no verbal e intubado",visualSub:"Pictogramas, mapas de dolor y tableros visuales",
       icuTitle:"Comunicación del paciente en UCI",icuSelect:"Elige lo que necesitas",speakIn:"Leer en",
@@ -2833,8 +2757,8 @@
       nurseAlert:"ALERTA DE ENFERMERÍA — dificultad respiratoria",ack:"Recibido por el personal",
       icuPlace:"Toca una imagen para comunicarte",painQ:"¿Qué tan fuerte es el dolor?",painLevel:"Dolor nivel {n} de 10.",
       boardPlace:"Toca una frase",typeHere:"Escribe un mensaje para mostrarlo en grande",showBig:"Mostrar en grande",flash:"Alerta visual",
-      clinicalT:"Verificación clínica necesaria",clinical:"Verifica el nombre del medicamento, la dosis, los números y las alergias con una persona antes de actuar.",
-      repeatSlow:"Repetir despacio",confirmed:"Confirmado por el personal",origLabel:"Original",transLabel:"Traducción",confT:"Confianza baja: confirme",confText:"La confianza del reconocimiento de voz es baja. Repita y confirme antes de actuar.",mustConfirm:"Confirmación obligatoria: se detectó un número, una dosis, una alergia o un consentimiento. Léalo de nuevo despacio y confírmelo con el personal antes de continuar.",askAgain:"No es correcto: preguntar de nuevo",autoSub:"Conversación automática — toca una vez y habla",
+     
+      origLabel:"Original",transLabel:"Traducción",autoSub:"Conversación automática — toca una vez y habla",
       icu:{nurse:["Llamar a enfermería", "Llame a enfermería, por favor."],doctor:["Llamar al médico", "Llame al médico, por favor."],medicine:["Necesito mi medicina", "Necesito mi medicina, por favor."],nausea:["Tengo náuseas", "Tengo náuseas. Puede que vomite."],blanket:["Necesito una manta", "Necesito una manta, por favor."],pillow:["Ajustar mi almohada", "Ajuste mi almohada, por favor."],situp:["Ayúdeme a sentarme", "Ayúdeme a sentarme, por favor."],mouthcare:["Limpiar mi boca", "Limpie mi boca, por favor."],breathing:["Dificultad para respirar","Tengo dificultad para respirar. Ayúdeme ahora, por favor."],pain:["Tengo dolor","Tengo dolor."],
         water:["Necesito agua","Necesito agua, por favor."],suction:["Necesito aspiración","Necesito aspiración, por favor."],
         position:["Cambiar mi posición","Cambie mi posición, por favor."],hot:["Tengo calor","Tengo calor."],
@@ -2844,7 +2768,7 @@
       visual:{eye:"Me duele el ojo.",ear:"Me duele el oído.",throat:"Me duele la garganta.",neck:"Me duele el cuello.",shoulder:"Me duele el hombro.",hand:"Me duele la mano.",foot:"Me duele el pie.",tooth:"Me duele el diente.",head:"Me duele la cabeza.",chest:"Me duele el pecho.",abdomen:"Me duele el abdomen.",back:"Me duele la espalda.",
         arm:"Me duele el brazo.",leg:"Me duele la pierna.",toilet:"Necesito ir al baño.",sleep:"Quiero descansar / dormir.",wudu:"Quiero hacer la ablución (wudu), por favor.",prayer:"Quiero rezar, por favor."}},
     hi:{tag:"सार्वभौमिक चिकित्सा संचार",back:"वापस",language:"भाषा",chooseLang:"इंटरफ़ेस भाषा चुनें",
-      safetyT:"नैदानिक सुरक्षा",safety:"दवाओं, खुराक, एलर्जी और चिकित्सा निर्देशों में सटीकता पहले। महत्वपूर्ण नैदानिक निर्णयों के लिए केवल इस ऐप पर निर्भर न रहें — इंसान से पुष्टि करें।",
+     
       liveSub:"वास्तविक समय बहुभाषी आवाज़ अनुवाद",signSub:"सांकेतिक भाषा और बधिर संचार",
       icuSub:"बोल न सकने वाले और इंट्यूबेटेड मरीज़ का संचार",visualSub:"चित्र-संकेत, दर्द मानचित्र और दृश्य बोर्ड",
       icuTitle:"आईसीयू मरीज़ संचार",icuSelect:"अपनी ज़रूरत चुनें",speakIn:"इस भाषा में सुनाएँ",
@@ -2852,8 +2776,8 @@
       nurseAlert:"नर्स अलर्ट — साँस की तकलीफ़",ack:"स्टाफ़ ने प्राप्त किया",
       icuPlace:"संचार के लिए तस्वीर दबाएँ",painQ:"दर्द कितना गंभीर है?",painLevel:"दर्द स्तर 10 में से {n}।",
       boardPlace:"कोई वाक्य दबाएँ",typeHere:"बड़े अक्षरों में दिखाने के लिए संदेश लिखें",showBig:"बड़ा दिखाएँ",flash:"दृश्य अलर्ट",
-      clinicalT:"नैदानिक जाँच ज़रूरी",clinical:"कार्रवाई से पहले दवा का नाम, खुराक, संख्या और एलर्जी जानकारी इंसान से जाँचें।",
-      repeatSlow:"धीरे दोहराएँ",confirmed:"स्टाफ़ ने पुष्टि की",origLabel:"मूल पाठ",transLabel:"अनुवाद",confT:"कम विश्वास — पुष्टि करें",confText:"वाक् पहचान का विश्वास कम है। कृपया दोहराएँ और कार्य करने से पहले पुष्टि करें।",mustConfirm:"अनिवार्य पुष्टि: कोई संख्या, खुराक, एलर्जी या सहमति मिली है। जारी रखने से पहले धीरे-धीरे दोहराकर सुनाएँ और कर्मचारियों से पुष्टि करें।",askAgain:"सही नहीं — फिर पूछें",autoSub:"स्वचालित बातचीत — एक बार दबाएँ, फिर बोलें",
+     
+      origLabel:"मूल पाठ",transLabel:"अनुवाद",autoSub:"स्वचालित बातचीत — एक बार दबाएँ, फिर बोलें",
       icu:{nurse:["नर्स को बुलाएँ", "कृपया नर्स को बुलाएँ।"],doctor:["डॉक्टर को बुलाएँ", "कृपया डॉक्टर को बुलाएँ।"],medicine:["मुझे मेरी दवा चाहिए", "कृपया मुझे मेरी दवा दें।"],nausea:["मुझे मतली हो रही है", "मुझे मतली हो रही है। शायद उल्टी हो जाए।"],blanket:["मुझे कंबल चाहिए", "कृपया मुझे कंबल दें।"],pillow:["मेरा तकिया ठीक करें", "कृपया मेरा तकिया ठीक करें।"],situp:["मुझे बैठने में मदद करें", "कृपया मुझे बैठने में मदद करें।"],mouthcare:["मेरा मुँह साफ़ करें", "कृपया मेरा मुँह साफ़ करें।"],breathing:["साँस की तकलीफ़","मुझे साँस लेने में तकलीफ़ है। कृपया तुरंत मदद करें।"],pain:["मुझे दर्द है","मुझे दर्द है।"],
         water:["मुझे पानी चाहिए","मुझे पानी चाहिए, कृपया।"],suction:["मुझे सक्शन चाहिए","मुझे सक्शन चाहिए, कृपया।"],
         position:["मेरी स्थिति बदलें","कृपया मेरी स्थिति बदलें।"],hot:["मुझे गर्मी लग रही है","मुझे गर्मी लग रही है।"],
@@ -2863,7 +2787,7 @@
       visual:{eye:"मेरी आँख में दर्द है।",ear:"मेरे कान में दर्द है।",throat:"मेरे गले में दर्द है।",neck:"मेरी गर्दन में दर्द है।",shoulder:"मेरे कंधे में दर्द है।",hand:"मेरे हाथ में दर्द है।",foot:"मेरे पैर में दर्द है।",tooth:"मेरे दाँत में दर्द है।",head:"मेरे सिर में दर्द है।",chest:"मेरी छाती में दर्द है।",abdomen:"मेरे पेट में दर्द है।",back:"मेरी पीठ में दर्द है।",
         arm:"मेरी बाँह में दर्द है।",leg:"मेरे पैर में दर्द है।",toilet:"मुझे शौचालय जाना है।",sleep:"मैं आराम / सोना चाहता हूँ।",wudu:"कृपया, मैं वुज़ू करना चाहता हूँ।",prayer:"कृपया, मैं नमाज़ पढ़ना चाहता हूँ।"}},
     ru:{tag:"Универсальная медицинская коммуникация",back:"Назад",language:"Язык",chooseLang:"Выберите язык интерфейса",
-      safetyT:"Клиническая безопасность",safety:"Точность прежде всего для лекарств, доз, аллергий и медицинских назначений. Не полагайтесь только на это приложение в критических клинических решениях — подтверждение человеком.",
+     
       liveSub:"Голосовой перевод в реальном времени",signSub:"Жестовый язык и общение с глухими",
       icuSub:"Общение невербального и интубированного пациента",visualSub:"Пиктограммы, карты боли и визуальные доски",
       icuTitle:"Общение пациента в ОРИТ",icuSelect:"Выберите, что вам нужно",speakIn:"Озвучить на",
@@ -2871,8 +2795,8 @@
       nurseAlert:"СИГНАЛ МЕДСЕСТРЕ — затруднённое дыхание",ack:"Персонал подтвердил",
       icuPlace:"Нажмите картинку для общения",painQ:"Насколько сильная боль?",painLevel:"Уровень боли {n} из 10.",
       boardPlace:"Нажмите фразу",typeHere:"Введите сообщение для показа крупно",showBig:"Показать крупно",flash:"Визуальный сигнал",
-      clinicalT:"Нужна клиническая проверка",clinical:"Перед действием проверьте с человеком название лекарства, дозу, числа и сведения об аллергии.",
-      repeatSlow:"Повторить медленно",confirmed:"Подтверждено персоналом",origLabel:"Оригинал",transLabel:"Перевод",confT:"Низкая уверенность — подтвердите",confText:"Уверенность распознавания речи низкая. Повторите и подтвердите перед действием.",mustConfirm:"Обязательное подтверждение: обнаружено число, доза, аллергия или согласие. Медленно перечитайте и подтвердите с персоналом, прежде чем продолжать.",askAgain:"Неверно — спросить снова",autoSub:"Автоматический разговор — нажмите один раз и говорите",
+     
+      origLabel:"Оригинал",transLabel:"Перевод",autoSub:"Автоматический разговор — нажмите один раз и говорите",
       icu:{nurse:["Позвать медсестру", "Позовите медсестру, пожалуйста."],doctor:["Позвать врача", "Позовите врача, пожалуйста."],medicine:["Мне нужно моё лекарство", "Мне нужно моё лекарство, пожалуйста."],nausea:["Меня тошнит", "Меня тошнит. Меня может вырвать."],blanket:["Мне нужно одеяло", "Мне нужно одеяло, пожалуйста."],pillow:["Поправить подушку", "Поправьте мою подушку, пожалуйста."],situp:["Помогите мне сесть", "Помогите мне сесть, пожалуйста."],mouthcare:["Очистить рот", "Очистите мой рот, пожалуйста."],breathing:["Трудно дышать","Мне трудно дышать. Помогите мне немедленно, пожалуйста."],pain:["У меня боль","У меня боль."],
         water:["Мне нужна вода","Мне нужна вода, пожалуйста."],suction:["Нужна санация","Мне нужна санация, пожалуйста."],
         position:["Изменить положение","Измените моё положение, пожалуйста."],hot:["Мне жарко","Мне жарко."],
@@ -2882,7 +2806,7 @@
       visual:{eye:"У меня болит глаз.",ear:"У меня болит ухо.",throat:"У меня болит горло.",neck:"У меня болит шея.",shoulder:"У меня болит плечо.",hand:"У меня болит рука.",foot:"У меня болит ступня.",tooth:"У меня болит зуб.",head:"У меня болит голова.",chest:"У меня болит грудь.",abdomen:"У меня болит живот.",back:"У меня болит спина.",
         arm:"У меня болит рука.",leg:"У меня болит нога.",toilet:"Мне нужно в туалет.",sleep:"Я хочу отдохнуть / спать.",wudu:"Я хочу совершить омовение (вуду), пожалуйста.",prayer:"Я хочу помолиться, пожалуйста."}},
     ne:{tag:"विश्वव्यापी चिकित्सा सञ्चार",back:"पछाडि",language:"भाषा",chooseLang:"इन्टरफेस भाषा छान्नुहोस्",
-      safetyT:"क्लिनिकल सुरक्षा",safety:"औषधि, खुराक, एलर्जी र चिकित्सा निर्देशनमा शुद्धता पहिलो। गम्भीर क्लिनिकल निर्णयमा यो एपमा मात्र भर नपर्नुहोस् — मानिससँग पुष्टि गर्नुहोस्।",
+     
       liveSub:"प्रत्यक्ष बहुभाषिक आवाज अनुवाद",signSub:"साङ्केतिक भाषा र बहिरा सञ्चार",
       icuSub:"बोल्न नसक्ने र भेन्टिलेटरमा रहेका बिरामीको सञ्चार",visualSub:"चित्र सङ्केत, दुखाइ नक्सा र दृश्य बोर्ड",
       icuTitle:"ICU बिरामी सञ्चार",icuSelect:"तपाईंलाई चाहिने कुरा छान्नुहोस्",speakIn:"यस भाषामा सुनाउनुहोस्",
@@ -2890,8 +2814,8 @@
       nurseAlert:"नर्स अलर्ट — सास फेर्न गाह्रो",ack:"कर्मचारीले प्राप्त गरे",
       icuPlace:"सञ्चार गर्न तस्वीर थिच्नुहोस्",painQ:"दुखाइ कति गम्भीर छ?",painLevel:"दुखाइको स्तर १० मध्ये {n}।",
       boardPlace:"वाक्य थिच्नुहोस्",typeHere:"ठूलो अक्षरमा देखाउन सन्देश लेख्नुहोस्",showBig:"ठूलो देखाउनुहोस्",flash:"दृश्य अलर्ट",
-      clinicalT:"क्लिनिकल जाँच आवश्यक छ",clinical:"कारबाही गर्नुअघि औषधिको नाम, खुराक, अङ्क र एलर्जी जानकारी मानिससँग जाँच्नुहोस्।",
-      repeatSlow:"बिस्तारै दोहोर्‍याउनुहोस्",confirmed:"कर्मचारीले पुष्टि गरे",origLabel:"मूल पाठ",transLabel:"अनुवाद",confT:"कम विश्वास — पुष्टि गर्नुहोस्",confText:"वाक् पहिचानको विश्वास कम छ। कृपया दोहोर्‍याउनुहोस् र कार्य गर्नुअघि पुष्टि गर्नुहोस्।",mustConfirm:"अनिवार्य पुष्टि: सङ्ख्या, खुराक, एलर्जी वा सहमति भेटियो। अगाडि बढ्नुअघि बिस्तारै दोहोर्‍याएर पढ्नुहोस् र कर्मचारीसँग पुष्टि गर्नुहोस्।",askAgain:"सही छैन — फेरि सोध्नुहोस्",autoSub:"स्वचालित कुराकानी — एक पटक थिच्नुहोस्, त्यसपछि बोल्नुहोस्",
+     
+      origLabel:"मूल पाठ",transLabel:"अनुवाद",autoSub:"स्वचालित कुराकानी — एक पटक थिच्नुहोस्, त्यसपछि बोल्नुहोस्",
       icu:{nurse:["नर्स बोलाउनुहोस्", "कृपया नर्स बोलाउनुहोस्।"],doctor:["डाक्टर बोलाउनुहोस्", "कृपया डाक्टर बोलाउनुहोस्।"],medicine:["मलाई मेरो औषधि चाहियो", "कृपया मलाई मेरो औषधि दिनुहोस्।"],nausea:["मलाई वाकवाकी लागेको छ", "मलाई वाकवाकी लागेको छ। बान्ता हुन सक्छ।"],blanket:["मलाई कम्बल चाहियो", "कृपया मलाई कम्बल दिनुहोस्।"],pillow:["मेरो सिरानी मिलाउनुहोस्", "कृपया मेरो सिरानी मिलाउनुहोस्।"],situp:["मलाई बस्न मद्दत गर्नुहोस्", "कृपया मलाई बस्न मद्दत गर्नुहोस्।"],mouthcare:["मेरो मुख सफा गर्नुहोस्", "कृपया मेरो मुख सफा गर्नुहोस्।"],breathing:["सास फेर्न गाह्रो","मलाई सास फेर्न गाह्रो छ। कृपया तुरुन्त मद्दत गर्नुहोस्।"],pain:["मलाई दुखेको छ","मलाई दुखेको छ।"],
         water:["मलाई पानी चाहियो","मलाई पानी चाहियो, कृपया।"],suction:["मलाई सक्सन चाहियो","मलाई सक्सन चाहियो, कृपया।"],
         position:["मेरो स्थिति बदल्नुहोस्","कृपया मेरो स्थिति बदल्नुहोस्।"],hot:["मलाई गर्मी भएको छ","मलाई गर्मी भएको छ।"],
@@ -2901,7 +2825,7 @@
       visual:{eye:"मेरो आँखा दुखेको छ।",ear:"मेरो कान दुखेको छ।",throat:"मेरो घाँटी दुखेको छ।",neck:"मेरो गर्दन दुखेको छ।",shoulder:"मेरो काँध दुखेको छ।",hand:"मेरो हात दुखेको छ।",foot:"मेरो खुट्टा दुखेको छ।",tooth:"मेरो दाँत दुखेको छ।",head:"मेरो टाउको दुखेको छ।",chest:"मेरो छाती दुखेको छ।",abdomen:"मेरो पेट दुखेको छ।",back:"मेरो ढाड दुखेको छ।",
         arm:"मेरो पाखुरा दुखेको छ।",leg:"मेरो खुट्टा दुखेको छ।",toilet:"मलाई शौचालय जानुपर्छ।",sleep:"म आराम / सुत्न चाहन्छु।",wudu:"कृपया, म वुजु गर्न चाहन्छु।",prayer:"कृपया, म नमाज पढ्न चाहन्छु।"}},
     fil:{tag:"Pandaigdigang Komunikasyong Medikal",back:"Bumalik",language:"Wika",chooseLang:"Piliin ang wika ng interface",
-      safetyT:"Kaligtasang klinikal",safety:"Unahin ang katumpakan sa mga gamot, dosis, allergy at tagubiling medikal. Huwag umasa lamang sa app na ito para sa mahahalagang desisyong klinikal — kumpirmahin sa tao.",
+     
       liveSub:"Real-time na pagsasalin ng boses sa maraming wika",signSub:"Sign language at komunikasyon sa mga bingi",
       icuSub:"Komunikasyon ng pasyenteng hindi makapagsalita at naka-ventilator",visualSub:"Mga larawan, mapa ng sakit at visual board",
       icuTitle:"Komunikasyon ng Pasyente sa ICU",icuSelect:"Piliin ang kailangan mo",speakIn:"Bigkasin sa",
@@ -2909,8 +2833,8 @@
       nurseAlert:"ALERT SA NURSE — hirap sa paghinga",ack:"Natanggap ng staff",
       icuPlace:"Pindutin ang larawan para makipag-usap",painQ:"Gaano kasakit?",painLevel:"Antas ng sakit {n} sa 10.",
       boardPlace:"Pindutin ang pangungusap",typeHere:"Mag-type ng mensaheng ipapakita nang malaki",showBig:"Ipakita nang malaki",flash:"Visual alert",
-      clinicalT:"Kailangan ng klinikal na pagsusuri",clinical:"Suriin kasama ng tao ang pangalan ng gamot, dosis, mga numero at impormasyon tungkol sa allergy bago kumilos.",
-      repeatSlow:"Ulitin nang dahan-dahan",confirmed:"Kinumpirma ng staff",origLabel:"Orihinal",transLabel:"Salin",confT:"Mababang kumpiyansa — kumpirmahin",confText:"Mababa ang kumpiyansa ng speech recognition. Pakiulit at kumpirmahin bago kumilos.",mustConfirm:"Mandatoryong kumpirmasyon: may nakitang numero, dosis, allergy o pahintulot. Basahin muli nang dahan-dahan at kumpirmahin sa staff bago magpatuloy.",askAgain:"Hindi tama — itanong muli",autoSub:"Awtomatikong usapan — pindutin nang isang beses, pagkatapos ay magsalita",
+     
+      origLabel:"Orihinal",transLabel:"Salin",autoSub:"Awtomatikong usapan — pindutin nang isang beses, pagkatapos ay magsalita",
       icu:{nurse:["Tawagin ang nurse", "Pakitawag po ang nurse."],doctor:["Tawagin ang doktor", "Pakitawag po ang doktor."],medicine:["Kailangan ko ang gamot ko", "Pakibigay po ang gamot ko."],nausea:["Nasusuka ako", "Nasusuka ako. Baka sumuka ako."],blanket:["Kailangan ko ng kumot", "Pakibigay po ng kumot."],pillow:["Ayusin ang unan ko", "Pakiayos po ang unan ko."],situp:["Tulungan akong umupo", "Pakitulungan po akong umupo."],mouthcare:["Linisin ang bibig ko", "Pakilinis po ang bibig ko."],breathing:["Hirap sa paghinga","Nahihirapan akong huminga. Tulungan ninyo ako agad, pakiusap."],pain:["May masakit sa akin","May masakit sa akin."],
         water:["Kailangan ko ng tubig","Kailangan ko ng tubig, pakiusap."],suction:["Kailangan ko ng suction","Kailangan ko ng suction, pakiusap."],
         position:["Baguhin ang posisyon ko","Baguhin ninyo ang posisyon ko, pakiusap."],hot:["Mainit ang pakiramdam ko","Mainit ang pakiramdam ko."],
@@ -2920,7 +2844,7 @@
       visual:{eye:"Masakit ang mata ko.",ear:"Masakit ang tainga ko.",throat:"Masakit ang lalamunan ko.",neck:"Masakit ang leeg ko.",shoulder:"Masakit ang balikat ko.",hand:"Masakit ang kamay ko.",foot:"Masakit ang paa ko.",tooth:"Masakit ang ngipin ko.",head:"Masakit ang ulo ko.",chest:"Masakit ang dibdib ko.",abdomen:"Masakit ang tiyan ko.",back:"Masakit ang likod ko.",
         arm:"Masakit ang braso ko.",leg:"Masakit ang binti ko.",toilet:"Kailangan kong magbanyo.",sleep:"Gusto kong magpahinga / matulog.",wudu:"Gusto ko pong mag-wudu (ablution).",prayer:"Gusto ko pong magdasal."}},
     pt:{tag:"Comunicação Médica Universal",back:"Voltar",language:"Idioma",chooseLang:"Escolher o idioma da interface",
-      safetyT:"Segurança clínica",safety:"Precisão primeiro nos medicamentos, doses, alergias e instruções médicas. Não confie apenas nesta aplicação para decisões clínicas críticas — confirme com uma pessoa.",
+     
       liveSub:"Tradução de voz multilingue em tempo real",signSub:"Língua gestual e comunicação com pessoas surdas",
       icuSub:"Comunicação do doente não verbal e entubado",visualSub:"Pictogramas, mapas de dor e quadros visuais",
       icuTitle:"Comunicação do Doente na UCI",icuSelect:"Escolha o que precisa",speakIn:"Ler em",
@@ -2928,8 +2852,8 @@
       nurseAlert:"ALERTA DE ENFERMAGEM — dificuldade em respirar",ack:"Recebido pela equipa",
       icuPlace:"Toque numa imagem para comunicar",painQ:"Qual é a intensidade da dor?",painLevel:"Nível de dor {n} em 10.",
       boardPlace:"Toque numa frase",typeHere:"Escreva uma mensagem para mostrar em letras grandes",showBig:"Mostrar em grande",flash:"Alerta visual",
-      clinicalT:"Verificação clínica necessária",clinical:"Verifique com uma pessoa o nome do medicamento, a dose, os números e as informações sobre alergias antes de agir.",
-      repeatSlow:"Repetir devagar",confirmed:"Confirmado pela equipa",origLabel:"Original",transLabel:"Tradução",confT:"Confiança baixa — confirme",confText:"A confiança do reconhecimento de voz é baixa. Repita e confirme antes de agir.",mustConfirm:"Confirmação obrigatória: foi detetado um número, uma dose, uma alergia ou um consentimento. Leia novamente devagar e confirme com a equipa antes de continuar.",askAgain:"Não está correto — perguntar novamente",autoSub:"Conversa automática — toque uma vez e depois fale",
+     
+      origLabel:"Original",transLabel:"Tradução",autoSub:"Conversa automática — toque uma vez e depois fale",
       icu:{nurse:["Chamar a enfermagem", "Chame a enfermagem, por favor."],doctor:["Chamar o médico", "Chame o médico, por favor."],medicine:["Preciso do meu medicamento", "Preciso do meu medicamento, por favor."],nausea:["Estou enjoado", "Estou enjoado. Posso vomitar."],blanket:["Preciso de um cobertor", "Preciso de um cobertor, por favor."],pillow:["Ajustar a minha almofada", "Ajuste a minha almofada, por favor."],situp:["Ajude-me a sentar", "Ajude-me a sentar, por favor."],mouthcare:["Limpar a minha boca", "Limpe a minha boca, por favor."],breathing:["Dificuldade em respirar","Tenho dificuldade em respirar. Ajudem-me já, por favor."],pain:["Tenho dor","Tenho dor."],
         water:["Preciso de água","Preciso de água, por favor."],suction:["Preciso de aspiração","Preciso de aspiração, por favor."],
         position:["Mudar a minha posição","Mudem a minha posição, por favor."],hot:["Tenho calor","Tenho calor."],
@@ -3920,45 +3844,6 @@
   document.addEventListener("visibilitychange", function(){
     if (document.hidden){ stopSignCam(); }
   });
-  /* Clinical check for Live / camera translations */
-  var lastClinical = null;
-  function clinicalScan(orig, trans, toLang, confidence, onConfirm, onReject){
-    var text = (orig || "") + " " + (trans || "");
-    var kw = /(allerg|alerg|dose|dosis|dosage|tablet|tableta|comprimido|capsule|kapsula|cápsula|insulin|insulina|penicillin|penicilina|antibi|injection|iniksyon|injeção|mg\b|mcg|µg|ml\b|units?\b|حساسية|جرعة|دواء|أنسولين|بنسلين|مضاد حيوي|ملغ|حقنة|قرص|Allergie|Dosis|Tablette|allergie|dose|comprimé|alerji|doz|tablet|الرجی|خوراک|过敏|剂量|药|alergia|dosis|tableta|एलर्जी|खुराक|аллерг|доза|таблет|एलर्जी|खुराक|औषधि|इन्सुलिन|पेनिसिलिन|एन्टिबायोटिक|इन्जेक्सन|चक्की|alerdyi|gamot|antibiyotiko)/i;
-    var consentKw = /(consent|agree|permission|procedure|surgery|operation|موافقة|إجراء|عملية|Einwilligung|Operation|consentement|intervention|onam|ameliyat|رضامندی|آپریشن|同意|手术|consentimiento|cirugía|सहमति|ऑपरेशन|शल्यक्रिया|согласие|операция|pahintulot|operasyon|consentimento|cirurgia)/i;
-    var hasNumber = /[0-9٠-٩०-९]/.test(text);
-    var clinical = kw.test(text) || consentKw.test(text) || hasNumber;
-    var lowConf = typeof confidence === "number" && confidence > 0 && confidence < 0.75;
-    var box = $("clinicalCheck");
-    if (!clinical && !lowConf){
-      box.hidden = true;
-      lastClinical = null;
-      return false;
-    }
-    lastClinical = {trans:trans, toLang:toLang, onConfirm:onConfirm || null, onReject:onReject || null};
-    $("clinicalTitle").textContent = clinical ? med().clinicalT : med().confT;
-    $("clinicalText").textContent = clinical
-      ? med().mustConfirm + (lowConf ? " " + med().confText : "")
-      : med().confText;
-    var chips = $("clinicalChips");
-    chips.innerHTML = "";
-    var seen = {}, found = text.match(/[0-9٠-٩०-९]+(?:[.,][0-9٠-٩०-९]+)?\s*(?:mg|mcg|µg|ml|g|kg|units?|tablets?|tabletas?|comprimidos?|capsules?|kapsulas?|cápsulas?|ملغ|مل|جرام|وحدة|قرص|चक्की)?/gi) || [];
-    found.forEach(function(tok){
-      tok = tok.trim();
-      if (!tok || seen[tok.toLowerCase()] || chips.children.length >= 6) return;
-      seen[tok.toLowerCase()] = true;
-      var s = document.createElement("span");
-      s.textContent = tok;
-      chips.appendChild(s);
-    });
-    if (lowConf){
-      var cs = document.createElement("span");
-      cs.textContent = Math.round(confidence * 100) + "%";
-      chips.appendChild(cs);
-    }
-    box.hidden = false;
-    return true;
-  }
   /* ===== Install prompt: Android native prompt, iPhone steps ===== */
   var INSTALL_TXT = {
     en:{t:"Install No Worry Bridge",b:"Add it to your home screen — one tap opens it full-screen, no app store or account.",install:"Install",later:"Later",close:"Close",
@@ -4059,7 +3944,7 @@
     $("installNote").hidden = !isInAppBrowser();
   }
   function hideInstallCard(){
-    /* Gone completely: the Clinical safety strip underneath is revealed
+    /* Gone completely: the Disclaimer strip underneath is revealed
        in the exact same place, with no layout shift. */
     installGone = true;
     updateInstallCard();
@@ -4068,7 +3953,7 @@
     var show = installReady && !installGone && !isStandaloneApp() &&
       !installLaterActive() && currentScreen === "home";
     $("installCard").hidden = !show;
-    /* While the card covers it, the safety strip is hidden from assistive
+    /* While the card covers it, the Disclaimer strip is hidden from assistive
        tech too; it comes back the moment the card is dismissed. */
     if (show) $("safetyStrip").setAttribute("aria-hidden", "true");
     else $("safetyStrip").removeAttribute("aria-hidden");
@@ -4086,7 +3971,7 @@
   });
   $("installBtn").addEventListener("click", function(){
     /* Tapping Install always makes the card disappear completely,
-       revealing the Clinical safety strip underneath. */
+       revealing the Disclaimer strip underneath. */
     hideInstallCard();
     if (deferredInstall){
       var promptEvent = deferredInstall;
@@ -4118,8 +4003,6 @@
     $("backBtn").setAttribute("aria-label", m.back);
     $("uiLangName").textContent = langA.label;
     $("uiLangBtn").setAttribute("aria-label", m.language + ": " + langName(langA));
-    $("safetyTitle").textContent = m.safetyT;
-    $("safetyText").textContent = m.safety;
     $("autoSub").textContent = m.autoSub;
     $("langTitle").textContent = m.chooseLang;
     $("langClose").setAttribute("aria-label", t("close"));
@@ -4158,14 +4041,6 @@
     $("icuNote").textContent = m.icuNote;
     buildIcu();
     buildBoard();
-    /* Clinical check labels */
-    if ($("clinicalCheck").hidden){
-      $("clinicalTitle").textContent = m.clinicalT;
-      $("clinicalText").textContent = m.clinical;
-    }
-    $("repeatSlow").textContent = m.repeatSlow;
-    $("confirmClinical").textContent = m.confirmed;
-    $("rejectClinical").textContent = m.askAgain;
     /* Language sheet */
     var lg = $("langGrid");
     lg.innerHTML = "";
@@ -4183,7 +4058,6 @@
       b.addEventListener("click", function(){
         closeSheet(true);
         icuSel = null; boardSel = null;
-        $("clinicalCheck").hidden = true;
         pick(l, "a");
       });
       lg.appendChild(b);
@@ -4197,21 +4071,6 @@
   $("speakA").addEventListener("click", function(){ speakSide = "a"; renderMedical(); });
   $("speakB").addEventListener("click", function(){ speakSide = "b"; renderMedical(); });
   $("ackBtn").addEventListener("click", function(){ $("icuAlert").hidden = true; vibrate(0); });
-  $("repeatSlow").addEventListener("click", function(){
-    if (lastClinical) speak(lastClinical.trans, lastClinical.toLang, function(){}, 0.72);
-  });
-  $("confirmClinical").addEventListener("click", function(){
-    var cb = lastClinical && lastClinical.onConfirm;
-    $("clinicalCheck").hidden = true;
-    lastClinical = null;
-    if (cb) cb();
-  });
-  $("rejectClinical").addEventListener("click", function(){
-    var cb = lastClinical && lastClinical.onReject;
-    $("clinicalCheck").hidden = true;
-    lastClinical = null;
-    if (cb) cb();
-  });
   $("signDoctorBtn").addEventListener("click", function(){
     if (signMode === "doctor") return;
     signMode = "doctor"; boardSel = null; buildBoard();
