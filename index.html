@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="No Worry Bridge" />
 <link rel="icon" type="image/png" href="icon-192.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<link rel="manifest" href="manifest.webmanifest" />
+<meta name="app-version" content="44" />
+<link rel="manifest" href="manifest.webmanifest?v=44" />
 <meta name="description" content="Every Patient Deserves to Be Heard. Developed by Ashraf Heikal" />
 <title>No Worry Bridge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -969,6 +970,80 @@
     #liveScreen #result{min-height:30px}
     #liveScreen #statusRow{min-height:18px}
   }
+
+  /* ===== VoiceBridge transcript: separate stacked boxes, never overlapping =====
+     Heard text and translation each get their own full-width box (heard on
+     top, translation below), in normal flow — nothing is positioned over
+     anything else. Each box wraps its text and scrolls inside itself when
+     the text is long, so a long Arabic or English sentence can never spill
+     over the other box, the status line or the microphones. While the
+     person is speaking, the live heard-text box takes the whole card and
+     the previous exchanges step aside until the translation is ready. */
+  #result [hidden]{display:none !important}
+  #liveScreen #result{overflow:hidden; min-height:0; gap:7px}
+  .exchange{display:grid; grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,2fr) minmax(0,3fr);
+    gap:7px; min-height:0; min-width:0; align-items:stretch}
+  .exchange.current{flex:1 1 auto; min-height:0}
+  .exchange.prev{flex:0 1 auto; max-height:34%; opacity:.55}
+  .ex-panel{min-height:0; min-width:0; overflow:hidden; padding:7px 10px; gap:4px}
+  .ex-head{display:flex; align-items:center; gap:7px; flex:none; min-width:0; flex-wrap:wrap}
+  .ex-kind{font-size:11px; line-height:1.4}
+  .tag{font-size:11.5px; line-height:1.45; padding:0 8px}
+  .orig, .trans{flex:1 1 auto; min-height:0; min-width:0;
+    overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+    overflow-wrap:anywhere; word-break:break-word; scrollbar-width:thin;
+    padding-inline-end:2px}
+  .orig{font-size:16px; font-weight:650; color:var(--ink); line-height:1.55}
+  .trans{font-size:clamp(20px,3.6dvh,30px); line-height:1.45}
+  .prev .orig{font-size:13px; line-height:1.45}
+  .prev .trans{font-size:15.5px; line-height:1.4}
+  /* Live heard text: its own box, same shape as the heard box above. */
+  #live{flex:1 1 auto; min-height:0; min-width:0; flex-direction:column; gap:4px;
+    border:1.5px solid var(--line); border-radius:13px; padding:8px 11px;
+    background:var(--card2); font-size:18px; line-height:1.55}
+  #live.show{display:flex}
+  #live.side-a{border-color:var(--a); background:var(--a-soft); color:var(--ink)}
+  #live.side-b{border-color:var(--b); background:var(--b-soft); color:var(--ink)}
+  #live .dot{margin-top:0}
+  #liveKind{font-size:11px; font-weight:900; color:var(--muted); line-height:1.4}
+  #liveText{flex:1 1 auto; min-width:0; min-height:0; max-height:100%;
+    overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+    overflow-wrap:anywhere; word-break:break-word; scrollbar-width:thin}
+  /* Speaking now: only the live box — no old text underneath it. */
+  #result.has-live .exchange, #result.has-live #divider,
+  #result.has-live #placeholder{display:none !important}
+  /* While a conversation is running the setup hint steps aside, giving
+     the heard/translation boxes the extra height instead. */
+  body.active #liveScreen #hint{display:none}
+  /* Short screens: the previous exchange steps aside so the current
+     heard/translation boxes keep usable height. */
+  @media (max-height:760px){
+    .exchange.prev, #divider{display:none !important}
+  }
+
+  /* ===== While speaking, the words own the screen =====
+     The language grids (and, in manual mode, the auto-conversation
+     button) step aside completely as soon as a conversation starts —
+     in manual mode too, not only in auto mode. Before this they stayed
+     on screen dimmed, squeezing the heard/translation card into a
+     short strip where the lines crowded and overlapped. Now the card
+     takes all the freed height: heard text in its own box on top,
+     translation in its own box below, each wrapping and scrolling
+     inside itself. The previous exchange also steps aside while a
+     conversation is running (it stays in History), and the language
+     grids come back the moment the conversation ends. */
+  body.active #liveScreen .langbox{display:none}
+  body.active:not(.conversing) #liveScreen #autoToggle{display:none}
+  body.active #result .exchange.prev,
+  body.active #result #divider{display:none !important}
+  body.active #liveScreen #result{flex:1 1 auto; min-height:0}
+  body.active .exchange.current{flex:1 1 auto; min-height:0;
+    grid-template-rows:minmax(0,2fr) minmax(0,3fr)}
+  body.active #live{flex:1 1 auto; min-height:0}
+  body.active .orig{font-size:17px}
+  body.active .trans{font-size:clamp(22px,4dvh,32px)}
+  body.active #liveText{font-size:19px; line-height:1.6}
 </style>
 </head>
 <body>
@@ -1056,7 +1131,7 @@
       <div class="exchange prev" id="prevEx" hidden></div>
       <div id="divider" hidden></div>
       <div class="exchange current" id="curEx" hidden></div>
-      <div id="live"><span class="dot"></span><span id="liveText" dir="auto"></span></div>
+      <div id="live"><div class="ex-head"><span class="dot"></span><span id="liveKind"></span></div><span id="liveText" dir="auto"></span></div>
     </div>
 
     <div id="statusRow">
@@ -1258,6 +1333,33 @@
   </section>
 </div>
 
+<script>
+/* PWA update (v44): register the bumped service worker so installed
+   copies fetch this version — with the VoiceBridge overlap fix —
+   instead of reopening the old cached page. In the published PWA,
+   sw.js sits beside this page so it controls the page itself; where
+   only assets/ is served, the same worker registers from there. */
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", function(){
+    function register(path, scope){
+      var opts = {updateViaCache: "none"};
+      if (scope) opts.scope = scope;
+      return navigator.serviceWorker.register(path, opts).then(function(reg){
+        if (reg && reg.update) reg.update().catch(function(){});
+      });
+    }
+    fetch("sw.js", {method: "HEAD", cache: "no-store"}).then(function(res){
+      if (res && res.ok) return register("sw.js");
+      return register("assets/sw.js", "./").catch(function(){
+        return register("assets/sw.js");
+      });
+    }).catch(function(){
+      return register("assets/sw.js");
+    }).catch(function(){});
+  });
+})();
+</script>
 <script>
 (function(){
   "use strict";
@@ -1767,6 +1869,7 @@
   var aGrid=$("aGrid"), bGrid=$("bGrid"), statusEl=$("status"), orb=$("orb"),
       placeholderEl=$("placeholder"), prevEl=$("prevEx"), curEl=$("curEx"),
       dividerEl=$("divider"), liveEl=$("live"), liveText=$("liveText"),
+      resultEl=$("result"), liveKind=$("liveKind"),
       hintEl=$("hint"), autoBtn=$("autoToggle"), autoText=$("autoText"),
       micA=$("micA"), micB=$("micB");
 
@@ -1862,10 +1965,13 @@
     function panel(kind, side, lang, body, cls){
       var box = document.createElement("div");
       box.className = "ex-panel" + (cls || "");
+      var head = document.createElement("div");
+      head.className = "ex-head";
       var k = document.createElement("span");
       k.className = "ex-kind"; k.textContent = kind;
-      box.appendChild(k);
-      box.appendChild(tag(side, lang));
+      head.appendChild(k);
+      head.appendChild(tag(side, lang));
+      box.appendChild(head);
       box.appendChild(body);
       return box;
     }
@@ -1874,8 +1980,9 @@
     return frag;
   }
   function renderExchanges(){
-    placeholderEl.hidden = !!(curEx || state !== "idle");
-    if (!curEx) placeholderEl.textContent = t("placeholder");
+    placeholderEl.hidden = !!(curEx || (state !== "idle" && state !== "listening"));
+    if (!curEx) placeholderEl.textContent = state === "listening"
+      ? t("listening", turnLang()) : t("placeholder");
     curEl.hidden = !curEx;
     curEl.innerHTML = "";
     if (curEx) curEl.appendChild(exchangeNode(curEx));
@@ -1887,10 +1994,18 @@
   function setLive(text){
     if (text){
       liveText.textContent = text;
+      liveText.lang = turnLang().code;
+      liveKind.textContent = med().origLabel + " · " + turnLang().flag + " " + langName(turnLang());
       liveEl.className = "show side-" + turn;
+      /* The live box owns the card while speaking: previous exchanges
+         are hidden (CSS) so nothing sits under the words being heard. */
+      resultEl.classList.add("has-live");
+      liveText.scrollTop = liveText.scrollHeight;
     } else {
       liveText.textContent = "";
+      liveKind.textContent = "";
       liveEl.className = "";
+      resultEl.classList.remove("has-live");
     }
   }
 
@@ -4319,13 +4434,6 @@
   if (!SR) setStatus("micUnsupported", "err");
   render();
 })();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
-  });
-}
 </script>
 </body>
 </html>
