@@ -2866,13 +2866,16 @@
           ["doctor","doctor"],["nurse","help"],["medicine","pill"],["allergy","pill"],
           ["water","glass"],["eat","food"],["toilet","toilet"],["nausea","alert"],
           ["dizzy","brain"],["cold","snow"],["hot","sun"],["family","message"],
-          ["scared","heart"],["sleep","moon"],["glasses","head"],["phone","message"],
+          ["scared","heart"],["position","bed"],["pillow","bed"],["anxious","heart"],["sleep","moon"],["glasses","head"],["phone","message"],
           ["home","home"],["dontUnderstand","message"],["write","pen"],["deaf","ear"],
           ["interpreter","hand"],["slow","slow"]],
     visual:[["head","head"],["eye","head"],["ear","ear"],["throat","head"],
             ["neck","head"],["shoulder","arm"],["chest","chest"],["abdomen","abdomen"],
             ["back","back"],["arm","arm"],["hand","hand"],["leg","leg"],
             ["foot","leg"],["tooth","head"],["toilet","toilet"],["sleep","moon"],
+            ["pillow","bed"],["blanket","bed"],["light","sun"],["dark","moon"],
+            ["quiet","moon"],["position","bed"],["videoCall","message"],
+            ["ventilator","wind"],["monitor","chest"],["pump","drop"],
             ["wudu","drop"],["prayer","hand"]]
   };
   /* Real photos for Visual / ICU / Sign tiles */
@@ -2883,6 +2886,11 @@
       back:"assets/visual-back.jpg",arm:"assets/visual-arm.jpg",hand:"assets/visual-hand.jpg",
       leg:"assets/visual-leg.jpg",foot:"assets/visual-foot.jpg",tooth:"assets/visual-tooth.jpg",
       toilet:"assets/visual-toilet.jpg",sleep:"assets/visual-sleep.jpg",
+      pillow:"assets/visual-pillow.jpg",blanket:"assets/visual-blanket.jpg",
+      light:"assets/icu-light.jpg",dark:"assets/visual-dark.jpg",
+      quiet:"assets/visual-quiet.jpg",position:"assets/icu-position.jpg",
+      videoCall:"assets/icu-video-call.jpg",ventilator:"assets/visual-ventilator.jpg",
+      monitor:"assets/visual-monitor.jpg",pump:"assets/visual-pump.jpg",
       wudu:"assets/visual-wudu.jpg",prayer:"assets/visual-prayer.jpg"},
     sign:{help:"assets/sign-help.jpg",pain:"assets/sign-pain.jpg",doctor:"assets/sign-doctor.jpg",
       medicine:"assets/sign-medicine.jpg",water:"assets/sign-water.jpg",toilet:"assets/sign-toilet.jpg",
@@ -2896,7 +2904,8 @@
       cold:"assets/sign-patient-cold.jpg",hot:"assets/sign-patient-hot.jpg",
       family:"assets/sign-patient-family.jpg",scared:"assets/sign-patient-scared.jpg",
       sleep:"assets/sign-patient-sleep.jpg",glasses:"assets/sign-patient-glasses.jpg",
-      phone:"assets/sign-patient-phone.jpg",home:"assets/sign-patient-home.jpg"}
+      phone:"assets/sign-patient-phone.jpg",home:"assets/sign-patient-home.jpg",
+      position:"assets/icu-position.jpg",pillow:"assets/visual-pillow.jpg",anxious:"assets/icu-anxious.jpg"}
   };
   var ICU_PHOTOS = {breathing:"assets/icu-breathing.jpg",pain:"assets/icu-pain.jpg",water:"assets/icu-water.jpg",
     eat:"assets/icu-eat.jpg",toilet:"assets/icu-toilet.jpg",suction:"assets/icu-suction.jpg",position:"assets/icu-position.jpg",hot:"assets/icu-hot.jpg",
@@ -2905,7 +2914,10 @@
     nurse:"assets/icu-nurse.jpg",doctor:"assets/icu-doctor.jpg",medicine:"assets/icu-medicine.jpg",
     nausea:"assets/icu-nausea.jpg",blanket:"assets/icu-blanket.jpg",pillow:"assets/icu-pillow.jpg",
     situp:"assets/icu-situp.jpg",mouthcare:"assets/icu-mouthcare.jpg",
-    wudu:"assets/icu-wudu.jpg",prayer:"assets/icu-prayer.jpg"};
+    wudu:"assets/icu-wudu.jpg",prayer:"assets/icu-prayer.jpg",
+    removeBlanket:"assets/icu-remove-blanket.jpg",light:"assets/icu-light.jpg",
+    deviceSound:"assets/icu-device-sound.jpg",videoCall:"assets/icu-video-call.jpg",
+    anxious:"assets/icu-anxious.jpg"};
   function tilePhoto(src){
     return '<img class="tile-img" src="' + src + '" alt="" loading="lazy" decoding="async">';
   }
@@ -2919,7 +2931,9 @@
     ["better","check"],["understand","message"],["painWhere","alert"],["allergy","pill"],
     ["interpreter","hand"],["surgery","doctor"],["scan","image"],["oxygen","wind"],
     ["iv","drop"],["canDrink","glass"],["sitUp","bed"],["lieDown","moon"],
-    ["toiletHelp","toilet"],["goHome","home"]];
+    ["toiletHelp","toilet"],["imaging","image"],["wean","wind"],
+    ["dontMoveHand","hand"],["openMouth","message"],["deepBreathCough","wind"],
+    ["operationDone","check"],["goHome","home"]];
   var SIGN_SAY_PHOTOS = {hello:"assets/sign-say-hello.jpg",dontWorry:"assets/sign-say-dontworry.jpg",
     hospital:"assets/sign-say-hospital.jpg",callFamily:"assets/sign-say-callfamily.jpg",
     treatment:"assets/sign-say-treatment.jpg",examine:"assets/sign-say-examine.jpg",
@@ -2934,7 +2948,10 @@
     scan:"assets/sign-say-scan.jpg",oxygen:"assets/sign-say-oxygen.jpg",
     iv:"assets/sign-say-iv.jpg",canDrink:"assets/sign-say-candrink.jpg",
     sitUp:"assets/sign-say-situp.jpg",lieDown:"assets/sign-say-liedown.jpg",
-    toiletHelp:"assets/sign-say-toilethelp.jpg",goHome:"assets/sign-say-gohome.jpg"};
+    toiletHelp:"assets/sign-say-toilethelp.jpg",goHome:"assets/sign-say-gohome.jpg",
+    imaging:"assets/sign-say-imaging.jpg",wean:"assets/sign-say-wean.jpg",
+    dontMoveHand:"assets/sign-say-dontmovehand.jpg",openMouth:"assets/sign-say-openmouth.jpg",
+    deepBreathCough:"assets/sign-say-deepbreath.jpg",operationDone:"assets/sign-say-operationdone.jpg"};
   /* Doctor-says sign videos: 2–5s clips of one male Deaf signer showing the
      key ASL signs for the phrase (not a word-for-word sentence), composed
      only from isolated-sign clips in PopSign ASL v2.1 (Georgia Tech /
@@ -3037,6 +3054,72 @@
   });
   Object.keys(SIGN_PATIENT_EXTRA).forEach(function(code){
     if (MED[code] && MED[code].sign) Object.assign(MED[code].sign, SIGN_PATIENT_EXTRA[code]);
+  });
+  /* Added comfort / device / procedure phrases, merged into MED and
+     SIGN_SAY for every language. No sign videos for the new Doctor-says
+     phrases: picture + large text only. */
+  var EXTRA_ITEMS = {
+    en:{icu:{removeBlanket:["Remove the blanket","Please remove the blanket. I am hot."],light:["The light is bothering me","The light is bothering me. Please dim it."],deviceSound:["The device sound is bothering me","The sound of the device is bothering me. Please check it."],videoCall:["Video call my family","I want a video call with my family, please."],anxious:["I am anxious — reassure me","I am anxious. Please reassure me and stay with me."]},
+      visual:{pillow:"Please adjust my pillow.",blanket:"I need a blanket, please.",light:"The light is bothering me. Please dim it.",dark:"Please make it dark. I want to rest.",quiet:"Please be quiet. I want to rest.",videoCall:"I want a video call with my family, please.",position:"Please change my position.",ventilator:"Please check the ventilator.",monitor:"Please check the monitor.",pump:"Please check the infusion pump."},
+      sign:{position:"Please change my position.",pillow:"Please adjust my pillow.",anxious:"I am anxious. Please reassure me."},
+      doctor:{imaging:"We will do an imaging scan now.",wean:"We will gradually reduce the breathing machine so you can breathe on your own.",dontMoveHand:"Please do not move your hand.",openMouth:"Please open your mouth.",deepBreathCough:"Take a deep breath and cough.",operationDone:"The operation is finished. You are well."}},
+    ar:{icu:{removeBlanket:["شيلوا البطانية","شيلوا البطانية من فضلكم. أنا حران."],light:["النور مضايقني","النور مضايقني. وطّوه من فضلكم."],deviceSound:["صوت الجهاز مضايقني","صوت الجهاز مضايقني. شوفوه من فضلكم."],videoCall:["مكالمة فيديو مع أهلي","عايز أكلم أهلي مكالمة فيديو من فضلكم."],anxious:["أنا قلقان — طمنوني","أنا قلقان. طمنوني وخليكم معايا من فضلكم."]},
+      visual:{pillow:"ظبطوا المخدة من فضلكم.",blanket:"عايز بطانية من فضلكم.",light:"النور مضايقني. وطّوه من فضلكم.",dark:"ضلّموا الأوضة من فضلكم. عايز أرتاح.",quiet:"هدوء من فضلكم. عايز أرتاح.",videoCall:"عايز أكلم أهلي مكالمة فيديو من فضلكم.",position:"غيّروا وضعي من فضلكم.",ventilator:"شوفوا جهاز التنفس من فضلكم.",monitor:"شوفوا المونيتور من فضلكم.",pump:"شوفوا مضخة الأدوية من فضلكم."},
+      sign:{position:"غيّروا وضعي من فضلكم.",pillow:"ظبطوا المخدة من فضلكم.",anxious:"أنا قلقان. طمنوني من فضلكم."},
+      doctor:{imaging:"هنعمل أشعة دلوقتي.",wean:"هنفصلك عن جهاز التنفس بالتدريج عشان تتنفس لوحدك.",dontMoveHand:"ما تحركش إيدك من فضلك.",openMouth:"افتح بقك من فضلك.",deepBreathCough:"خد نفس عميق واكح.",operationDone:"العملية خلصت وانت كويس."}},
+    de:{icu:{removeBlanket:["Decke wegnehmen","Bitte nehmen Sie die Decke weg. Mir ist heiß."],light:["Das Licht stört mich","Das Licht stört mich. Bitte dimmen Sie es."],deviceSound:["Das Geräusch des Geräts stört mich","Das Geräusch des Geräts stört mich. Bitte prüfen Sie es."],videoCall:["Videoanruf mit meiner Familie","Ich möchte bitte einen Videoanruf mit meiner Familie."],anxious:["Ich bin ängstlich — beruhigen Sie mich","Ich bin ängstlich. Bitte beruhigen Sie mich und bleiben Sie bei mir."]},
+      visual:{pillow:"Bitte richten Sie mein Kissen.",blanket:"Ich brauche bitte eine Decke.",light:"Das Licht stört mich. Bitte dimmen Sie es.",dark:"Bitte machen Sie es dunkel. Ich möchte mich ausruhen.",quiet:"Bitte seien Sie leise. Ich möchte mich ausruhen.",videoCall:"Ich möchte bitte einen Videoanruf mit meiner Familie.",position:"Bitte ändern Sie meine Lage.",ventilator:"Bitte prüfen Sie das Beatmungsgerät.",monitor:"Bitte prüfen Sie den Monitor.",pump:"Bitte prüfen Sie die Infusionspumpe."},
+      sign:{position:"Bitte ändern Sie meine Lage.",pillow:"Bitte richten Sie mein Kissen.",anxious:"Ich bin ängstlich. Bitte beruhigen Sie mich."},
+      doctor:{imaging:"Wir machen jetzt eine Bildgebung.",wean:"Wir reduzieren das Beatmungsgerät langsam, damit Sie selbst atmen können.",dontMoveHand:"Bitte bewegen Sie Ihre Hand nicht.",openMouth:"Bitte öffnen Sie Ihren Mund.",deepBreathCough:"Atmen Sie tief ein und husten Sie.",operationDone:"Die Operation ist vorbei. Es geht Ihnen gut."}},
+    fr:{icu:{removeBlanket:["Retirer la couverture","Retirez la couverture, s'il vous plaît. J'ai chaud."],light:["La lumière me gêne","La lumière me gêne. Baissez-la, s'il vous plaît."],deviceSound:["Le bruit de l'appareil me gêne","Le bruit de l'appareil me gêne. Vérifiez-le, s'il vous plaît."],videoCall:["Appel vidéo avec ma famille","Je veux un appel vidéo avec ma famille, s'il vous plaît."],anxious:["Je suis anxieux — rassurez-moi","Je suis anxieux. Rassurez-moi et restez avec moi, s'il vous plaît."]},
+      visual:{pillow:"Ajustez mon oreiller, s'il vous plaît.",blanket:"Je veux une couverture, s'il vous plaît.",light:"La lumière me gêne. Baissez-la, s'il vous plaît.",dark:"Faites le noir, s'il vous plaît. Je veux me reposer.",quiet:"Silence, s'il vous plaît. Je veux me reposer.",videoCall:"Je veux un appel vidéo avec ma famille, s'il vous plaît.",position:"Changez ma position, s'il vous plaît.",ventilator:"Vérifiez le respirateur, s'il vous plaît.",monitor:"Vérifiez le moniteur, s'il vous plaît.",pump:"Vérifiez la pompe à perfusion, s'il vous plaît."},
+      sign:{position:"Changez ma position, s'il vous plaît.",pillow:"Ajustez mon oreiller, s'il vous plaît.",anxious:"Je suis anxieux. Rassurez-moi, s'il vous plaît."},
+      doctor:{imaging:"Nous allons faire une imagerie maintenant.",wean:"Nous allons réduire progressivement le respirateur pour que vous respiriez seul.",dontMoveHand:"Ne bougez pas votre main, s'il vous plaît.",openMouth:"Ouvrez la bouche, s'il vous plaît.",deepBreathCough:"Respirez profondément et toussez.",operationDone:"L'opération est terminée. Vous allez bien."}},
+    tr:{icu:{removeBlanket:["Battaniyeyi kaldırın","Lütfen battaniyeyi kaldırın. Sıcak hissediyorum."],light:["Işık beni rahatsız ediyor","Işık beni rahatsız ediyor. Lütfen kısın."],deviceSound:["Cihazın sesi beni rahatsız ediyor","Cihazın sesi beni rahatsız ediyor. Lütfen kontrol edin."],videoCall:["Ailemle görüntülü görüşme","Lütfen ailemle görüntülü görüşmek istiyorum."],anxious:["Kaygılıyım — beni sakinleştirin","Kaygılıyım. Lütfen beni sakinleştirin ve yanımda kalın."]},
+      visual:{pillow:"Lütfen yastığımı düzeltin.",blanket:"Lütfen battaniye verin.",light:"Işık beni rahatsız ediyor. Lütfen kısın.",dark:"Lütfen karartın. Dinlenmek istiyorum.",quiet:"Lütfen sessiz olun. Dinlenmek istiyorum.",videoCall:"Lütfen ailemle görüntülü görüşmek istiyorum.",position:"Lütfen pozisyonumu değiştirin.",ventilator:"Lütfen solunum cihazını kontrol edin.",monitor:"Lütfen monitörü kontrol edin.",pump:"Lütfen infüzyon pompasını kontrol edin."},
+      sign:{position:"Lütfen pozisyonumu değiştirin.",pillow:"Lütfen yastığımı düzeltin.",anxious:"Kaygılıyım. Lütfen beni sakinleştirin."},
+      doctor:{imaging:"Şimdi görüntüleme yapacağız.",wean:"Kendi kendinize nefes alabilmeniz için solunum cihazını yavaş yavaş azaltacağız.",dontMoveHand:"Lütfen elinizi hareket ettirmeyin.",openMouth:"Lütfen ağzınızı açın.",deepBreathCough:"Derin nefes alın ve öksürün.",operationDone:"Ameliyat bitti. İyisiniz."}},
+    ur:{icu:{removeBlanket:["کمبل ہٹائیں","براہ کرم کمبل ہٹا دیں۔ مجھے گرمی لگ رہی ہے۔"],light:["روشنی مجھے تنگ کر رہی ہے","روشنی مجھے تنگ کر رہی ہے۔ براہ کرم اسے کم کریں۔"],deviceSound:["آلے کی آواز مجھے تنگ کر رہی ہے","آلے کی آواز مجھے تنگ کر رہی ہے۔ براہ کرم اسے دیکھیں۔"],videoCall:["گھر والوں سے ویڈیو کال","براہ کرم، میں گھر والوں سے ویڈیو کال کرنا چاہتا ہوں۔"],anxious:["میں پریشان ہوں — مجھے تسلی دیں","میں پریشان ہوں۔ براہ کرم مجھے تسلی دیں اور میرے پاس رہیں۔"]},
+      visual:{pillow:"براہ کرم میرا تکیہ ٹھیک کریں۔",blanket:"براہ کرم مجھے کمبل دیں۔",light:"روشنی مجھے تنگ کر رہی ہے۔ براہ کرم اسے کم کریں۔",dark:"براہ کرم اندھیرا کر دیں۔ میں آرام کرنا چاہتا ہوں۔",quiet:"براہ کرم خاموشی رکھیں۔ میں آرام کرنا چاہتا ہوں۔",videoCall:"براہ کرم، میں گھر والوں سے ویڈیو کال کرنا چاہتا ہوں۔",position:"براہ کرم میری پوزیشن بدلیں۔",ventilator:"براہ کرم وینٹی لیٹر دیکھیں۔",monitor:"براہ کرم مانیٹر دیکھیں۔",pump:"براہ کرم انفیوژن پمپ دیکھیں۔"},
+      sign:{position:"براہ کرم میری پوزیشن بدلیں۔",pillow:"براہ کرم میرا تکیہ ٹھیک کریں۔",anxious:"میں پریشان ہوں۔ براہ کرم مجھے تسلی دیں۔"},
+      doctor:{imaging:"ہم اب امیجنگ اسکین کریں گے۔",wean:"ہم سانس کی مشین آہستہ آہستہ کم کریں گے تاکہ آپ خود سانس لے سکیں۔",dontMoveHand:"براہ کرم اپنا ہاتھ نہ ہلائیں۔",openMouth:"براہ کرم منہ کھولیں۔",deepBreathCough:"گہرا سانس لیں اور کھانسیں۔",operationDone:"آپریشن ختم ہو گیا ہے۔ آپ ٹھیک ہیں۔"}},
+    zh:{icu:{removeBlanket:["拿走毯子","请拿走毯子。我觉得热。"],light:["灯光让我不舒服","灯光让我不舒服。请调暗一点。"],deviceSound:["设备的声音让我不舒服","设备的声音让我不舒服。请检查一下。"],videoCall:["和家人视频通话","请让我和家人视频通话。"],anxious:["我很焦虑——请安慰我","我很焦虑。请安慰我，陪着我。"]},
+      visual:{pillow:"请调整我的枕头。",blanket:"请给我一条毯子。",light:"灯光让我不舒服。请调暗一点。",dark:"请把灯关暗。我想休息。",quiet:"请安静。我想休息。",videoCall:"请让我和家人视频通话。",position:"请改变我的体位。",ventilator:"请检查呼吸机。",monitor:"请检查监护仪。",pump:"请检查输液泵。"},
+      sign:{position:"请改变我的体位。",pillow:"请调整我的枕头。",anxious:"我很焦虑。请安慰我。"},
+      doctor:{imaging:"我们现在做影像检查。",wean:"我们会慢慢减少呼吸机支持，让您自己呼吸。",dontMoveHand:"请不要动您的手。",openMouth:"请张开嘴。",deepBreathCough:"深呼吸，然后咳嗽。",operationDone:"手术结束了。您很好。"}},
+    es:{icu:{removeBlanket:["Quitar la manta","Quite la manta, por favor. Tengo calor."],light:["La luz me molesta","La luz me molesta. Bájela, por favor."],deviceSound:["El sonido del aparato me molesta","El sonido del aparato me molesta. Revíselo, por favor."],videoCall:["Videollamada con mi familia","Quiero una videollamada con mi familia, por favor."],anxious:["Estoy ansioso — tranquilíceme","Estoy ansioso. Tranquilíceme y quédese conmigo, por favor."]},
+      visual:{pillow:"Ajuste mi almohada, por favor.",blanket:"Necesito una manta, por favor.",light:"La luz me molesta. Bájela, por favor.",dark:"Oscurezca la habitación, por favor. Quiero descansar.",quiet:"Silencio, por favor. Quiero descansar.",videoCall:"Quiero una videollamada con mi familia, por favor.",position:"Cambie mi posición, por favor.",ventilator:"Revise el respirador, por favor.",monitor:"Revise el monitor, por favor.",pump:"Revise la bomba de infusión, por favor."},
+      sign:{position:"Cambie mi posición, por favor.",pillow:"Ajuste mi almohada, por favor.",anxious:"Estoy ansioso. Tranquilíceme, por favor."},
+      doctor:{imaging:"Ahora haremos una prueba de imagen.",wean:"Reduciremos poco a poco el respirador para que respire por sí mismo.",dontMoveHand:"No mueva la mano, por favor.",openMouth:"Abra la boca, por favor.",deepBreathCough:"Respire hondo y tosa.",operationDone:"La operación ha terminado. Está bien."}},
+    hi:{icu:{removeBlanket:["कंबल हटाएँ","कृपया कंबल हटा दें। मुझे गर्मी लग रही है।"],light:["रोशनी मुझे परेशान कर रही है","रोशनी मुझे परेशान कर रही है। कृपया इसे कम करें।"],deviceSound:["मशीन की आवाज़ मुझे परेशान कर रही है","मशीन की आवाज़ मुझे परेशान कर रही है। कृपया इसे देखें।"],videoCall:["परिवार से वीडियो कॉल","कृपया, मैं परिवार से वीडियो कॉल करना चाहता हूँ।"],anxious:["मैं चिंतित हूँ — मुझे तसल्ली दें","मैं चिंतित हूँ। कृपया मुझे तसल्ली दें और मेरे पास रहें।"]},
+      visual:{pillow:"कृपया मेरा तकिया ठीक करें।",blanket:"कृपया मुझे कंबल दें।",light:"रोशनी मुझे परेशान कर रही है। कृपया इसे कम करें।",dark:"कृपया अंधेरा कर दें। मैं आराम करना चाहता हूँ।",quiet:"कृपया शांति रखें। मैं आराम करना चाहता हूँ।",videoCall:"कृपया, मैं परिवार से वीडियो कॉल करना चाहता हूँ।",position:"कृपया मेरी स्थिति बदलें।",ventilator:"कृपया वेंटिलेटर देखें।",monitor:"कृपया मॉनिटर देखें।",pump:"कृपया इन्फ़्यूज़न पंप देखें।"},
+      sign:{position:"कृपया मेरी स्थिति बदलें।",pillow:"कृपया मेरा तकिया ठीक करें।",anxious:"मैं चिंतित हूँ। कृपया मुझे तसल्ली दें।"},
+      doctor:{imaging:"हम अब इमेजिंग स्कैन करेंगे।",wean:"हम साँस की मशीन धीरे-धीरे कम करेंगे ताकि आप खुद साँस ले सकें।",dontMoveHand:"कृपया अपना हाथ न हिलाएँ।",openMouth:"कृपया मुँह खोलें।",deepBreathCough:"गहरी साँस लें और खाँसें।",operationDone:"ऑपरेशन ख़त्म हो गया है। आप ठीक हैं।"}},
+    ru:{icu:{removeBlanket:["Убрать одеяло","Пожалуйста, уберите одеяло. Мне жарко."],light:["Свет мне мешает","Свет мне мешает. Пожалуйста, приглушите его."],deviceSound:["Звук прибора мне мешает","Звук прибора мне мешает. Пожалуйста, проверьте его."],videoCall:["Видеозвонок семье","Я хочу видеозвонок с семьёй, пожалуйста."],anxious:["Я тревожусь — успокойте меня","Я тревожусь. Пожалуйста, успокойте меня и останьтесь со мной."]},
+      visual:{pillow:"Пожалуйста, поправьте мою подушку.",blanket:"Мне нужно одеяло, пожалуйста.",light:"Свет мне мешает. Пожалуйста, приглушите его.",dark:"Пожалуйста, сделайте темно. Я хочу отдохнуть.",quiet:"Пожалуйста, тише. Я хочу отдохнуть.",videoCall:"Я хочу видеозвонок с семьёй, пожалуйста.",position:"Пожалуйста, измените моё положение.",ventilator:"Пожалуйста, проверьте аппарат ИВЛ.",monitor:"Пожалуйста, проверьте монитор.",pump:"Пожалуйста, проверьте инфузионный насос."},
+      sign:{position:"Пожалуйста, измените моё положение.",pillow:"Пожалуйста, поправьте мою подушку.",anxious:"Я тревожусь. Пожалуйста, успокойте меня."},
+      doctor:{imaging:"Сейчас мы сделаем визуализацию.",wean:"Мы будем постепенно уменьшать поддержку аппарата, чтобы вы дышали сами.",dontMoveHand:"Пожалуйста, не двигайте рукой.",openMouth:"Пожалуйста, откройте рот.",deepBreathCough:"Глубоко вдохните и покашляйте.",operationDone:"Операция закончена. У вас всё хорошо."}},
+    ne:{icu:{removeBlanket:["कम्बल हटाउनुहोस्","कृपया कम्बल हटाइदिनुहोस्। मलाई गर्मी भइरहेको छ।"],light:["बत्तीले मलाई असजिलो भइरहेको छ","बत्तीले मलाई असजिलो भइरहेको छ। कृपया कम गर्नुहोस्।"],deviceSound:["मेसिनको आवाजले मलाई असजिलो भइरहेको छ","मेसिनको आवाजले मलाई असजिलो भइरहेको छ। कृपया हेर्नुहोस्।"],videoCall:["परिवारसँग भिडियो कल","कृपया, म परिवारसँग भिडियो कल गर्न चाहन्छु।"],anxious:["म चिन्तित छु — मलाई शान्त पार्नुहोस्","म चिन्तित छु। कृपया मलाई शान्त पार्नुहोस् र मसँग बस्नुहोस्।"]},
+      visual:{pillow:"कृपया मेरो सिरानी मिलाइदिनुहोस्।",blanket:"कृपया मलाई कम्बल दिनुहोस्।",light:"बत्तीले मलाई असजिलो भइरहेको छ। कृपया कम गर्नुहोस्।",dark:"कृपया अँध्यारो गरिदिनुहोस्। म आराम गर्न चाहन्छु।",quiet:"कृपया शान्त रहनुहोस्। म आराम गर्न चाहन्छु।",videoCall:"कृपया, म परिवारसँग भिडियो कल गर्न चाहन्छु।",position:"कृपया मेरो अवस्था बदलिदिनुहोस्।",ventilator:"कृपया भेन्टिलेटर हेर्नुहोस्।",monitor:"कृपया मनिटर हेर्नुहोस्।",pump:"कृपया इन्फ्युजन पम्प हेर्नुहोस्।"},
+      sign:{position:"कृपया मेरो अवस्था बदलिदिनुहोस्।",pillow:"कृपया मेरो सिरानी मिलाइदिनुहोस्।",anxious:"म चिन्तित छु। कृपया मलाई शान्त पार्नुहोस्।"},
+      doctor:{imaging:"हामी अब इमेजिङ स्क्यान गर्नेछौं।",wean:"तपाईं आफै सास फेर्न सक्नुहोस् भनेर हामी सास मेसिन बिस्तारै घटाउनेछौं।",dontMoveHand:"कृपया हात नचलाउनुहोस्।",openMouth:"कृपया मुख खोल्नुहोस्।",deepBreathCough:"गहिरो सास लिनुहोस् र खोक्नुहोस्।",operationDone:"शल्यक्रिया सकियो। तपाईं ठीक हुनुहुन्छ।"}},
+    fil:{icu:{removeBlanket:["Alisin ang kumot","Pakialis po ang kumot. Naiinitan po ako."],light:["Nakakaabala po ang ilaw","Nakakaabala po ang ilaw. Pakihinaan po."],deviceSound:["Nakakaabala po ang tunog ng makina","Nakakaabala po ang tunog ng makina. Pakisuri po."],videoCall:["Video call sa pamilya ko","Gusto ko pong mag-video call sa pamilya ko."],anxious:["Nababalisa po ako — pakalmahin ninyo ako","Nababalisa po ako. Pakalmahin po ninyo ako at samahan ako."]},
+      visual:{pillow:"Pakiaayos po ang unan ko.",blanket:"Kailangan ko po ng kumot.",light:"Nakakaabala po ang ilaw. Pakihinaan po.",dark:"Pakidilim po. Gusto ko pong magpahinga.",quiet:"Pakitahimik po. Gusto ko pong magpahinga.",videoCall:"Gusto ko pong mag-video call sa pamilya ko.",position:"Pakibago po ang posisyon ko.",ventilator:"Pakisuri po ang ventilator.",monitor:"Pakisuri po ang monitor.",pump:"Pakisuri po ang infusion pump."},
+      sign:{position:"Pakibago po ang posisyon ko.",pillow:"Pakiaayos po ang unan ko.",anxious:"Nababalisa po ako. Pakalmahin po ninyo ako."},
+      doctor:{imaging:"Mag-i-imaging scan po tayo ngayon.",wean:"Unti-unti po naming babawasan ang breathing machine para makahinga po kayo nang mag-isa.",dontMoveHand:"Huwag po ninyong igalaw ang kamay ninyo.",openMouth:"Pakibuka po ang bibig ninyo.",deepBreathCough:"Huminga po nang malalim at umubo.",operationDone:"Tapos na po ang operasyon. Maayos po kayo."}},
+    pt:{icu:{removeBlanket:["Retirar o cobertor","Retire o cobertor, por favor. Tenho calor."],light:["A luz incomoda-me","A luz incomoda-me. Baixe-a, por favor."],deviceSound:["O som do aparelho incomoda-me","O som do aparelho incomoda-me. Verifique-o, por favor."],videoCall:["Videochamada com a minha família","Quero uma videochamada com a minha família, por favor."],anxious:["Estou ansioso — acalme-me","Estou ansioso. Acalme-me e fique comigo, por favor."]},
+      visual:{pillow:"Ajuste a minha almofada, por favor.",blanket:"Preciso de um cobertor, por favor.",light:"A luz incomoda-me. Baixe-a, por favor.",dark:"Escureça o quarto, por favor. Quero descansar.",quiet:"Silêncio, por favor. Quero descansar.",videoCall:"Quero uma videochamada com a minha família, por favor.",position:"Mude a minha posição, por favor.",ventilator:"Verifique o ventilador, por favor.",monitor:"Verifique o monitor, por favor.",pump:"Verifique a bomba de infusão, por favor."},
+      sign:{position:"Mude a minha posição, por favor.",pillow:"Ajuste a minha almofada, por favor.",anxious:"Estou ansioso. Acalme-me, por favor."},
+      doctor:{imaging:"Vamos fazer um exame de imagem agora.",wean:"Vamos reduzir gradualmente o ventilador para respirar sozinho.",dontMoveHand:"Não mexa a mão, por favor.",openMouth:"Abra a boca, por favor.",deepBreathCough:"Respire fundo e tussa.",operationDone:"A operação terminou. Está bem."}}
+  };
+  Object.keys(EXTRA_ITEMS).forEach(function(code){
+    var x = EXTRA_ITEMS[code];
+    if (MED[code]){
+      Object.assign(MED[code].icu, x.icu);
+      Object.assign(MED[code].visual, x.visual);
+      Object.assign(MED[code].sign, x.sign);
+    }
+    if (SIGN_SAY[code]) Object.assign(SIGN_SAY[code].phrases, x.doctor);
   });
   function signSay(){ return SIGN_SAY[langA.code] || SIGN_SAY.en; }
   function signSayOf(lang){ return SIGN_SAY[lang.code] || SIGN_SAY.en; }
@@ -3327,12 +3410,17 @@
     tile("situp", "bed", "");
     tile("pillow", "bed", "");
     tile("blanket", "bed", "");
+    tile("removeBlanket", "bed", "");
+    tile("light", "sun", "");
+    tile("deviceSound", "alert", "");
     tile("medicine", "pill", "");
     tile("nausea", "alert", "urgent");
     tile("mouthcare", "glass", "");
     tile("talk", "message", "");
     tile("fear", "alert", "urgent");
+    tile("anxious", "heart", "urgent");
     tile("family", "message", "");
+    tile("videoCall", "message", "");
     tile("wudu", "drop", "");
     tile("prayer", "hand", "");
     if (!icuSel) setDisplay($("icuSelected"), med().icuPlace, null, null, false);
