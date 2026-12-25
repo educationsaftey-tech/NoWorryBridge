@@ -1,5 +1,5 @@
 /* No Worry Bridge — offline shell cache. Bump VERSION on each upload. */
-var VERSION = "no-worry-bridge-v18";
+var VERSION = "no-worry-bridge-v19";
 var CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./assets/no-worry-bridge.jpg", "./assets/app-icon.png", "./assets/app-icon-512.png"];

@@ -914,11 +914,61 @@
     .module .micon svg{width:15px; height:15px}
   }
 
-  /* ===== Inner-screen safety space: 0.5cm above every inner screen =====
-     VoiceBridge language selectors (and ICU / board screens) get a clear
-     0.5cm gap under the app name, so nothing sits tight against the top. */
+  /* ===== Safety frame on EVERY screen: clear space top AND bottom =====
+     Top: ~1cm above Back / language / app name, plus 0.5cm under the app
+     name on inner screens. Bottom: a full ~1cm (38px) strip at the very
+     bottom of the app is always completely empty — well over the 0.5cm
+     asked for, so even if the phone's own bar eats into it, at least
+     0.5cm stays clear. No text, button or card sits in it and nothing
+     is hidden under it: main's bottom padding reserves the strip, and
+     VoiceBridge content is shrunk (the result card flexes) so it always
+     fits ABOVE the strip instead of overflowing into / under it. */
+  main{padding-top:calc(38px + env(safe-area-inset-top,0px));
+    padding-bottom:calc(38px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   #liveScreen, #icuScreen, #boardScreen{padding-top:19px}
-  #liveScreen .langbox{margin-top:2px}
+  #icuScreen, #boardScreen{padding-bottom:14px}
+  .sheet{padding-bottom:calc(38px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+
+  /* VoiceBridge shrunk to fit one page above the bottom safety strip. */
+  #liveScreen{gap:6px; padding-bottom:0; overflow:hidden}
+  #liveScreen .screen-head h2{font-size:17px}
+  #liveScreen .screen-head p{font-size:12px; margin-top:1px}
+  #liveScreen .tool{min-height:34px; font-size:12.5px; padding:3px 10px}
+  #liveScreen .langbox{padding:4px 7px 5px; margin-top:0}
+  #liveScreen .langbox .lbl{margin-bottom:2px}
+  #liveScreen .grid button{min-height:34px; height:clamp(34px,4.6dvh,44px)}
+  #liveScreen #autoToggle{min-height:46px; font-size:15.5px}
+  #liveScreen #result{min-height:44px; padding:7px 11px; overflow-y:auto}
+  #liveScreen #placeholder{font-size:14px}
+  #liveScreen #statusRow{min-height:22px}
+  #liveScreen #orb{width:38px; height:38px}
+  #liveScreen #status{font-size:14px}
+  #liveScreen #hint{display:block; font-size:11px; line-height:1.35}
+  #liveScreen .mic{min-height:58px; padding:7px 10px}
+  #liveScreen .mic .mic-ic{width:36px; height:36px}
+  @media (max-height:700px){
+    #liveScreen #hint{font-size:10px}
+    #liveScreen .screen-head p{font-size:11px}
+    #liveScreen .grid button{min-height:32px; height:32px}
+    #liveScreen .mic{min-height:50px}
+    #liveScreen #autoToggle{min-height:42px}
+    #liveScreen #result{min-height:32px}
+  }
+  @media (max-height:600px){
+    main{gap:4px}
+    #backBtn, #uiLangBtn{min-height:32px}
+    #backSpacer{height:32px}
+    .brand h1{font-size:16px}
+    #liveScreen, #icuScreen, #boardScreen{padding-top:10px}
+    #liveScreen{gap:5px}
+    #liveScreen .grid button{min-height:30px; height:30px}
+    #liveScreen .langbox .lbl b{font-size:13px}
+    #liveScreen .mic{min-height:48px}
+    #liveScreen .mic .mic-ic{width:32px; height:32px}
+    #liveScreen #autoToggle{min-height:40px; font-size:14.5px}
+    #liveScreen #result{min-height:30px}
+    #liveScreen #statusRow{min-height:18px}
+  }
 </style>
 </head>
 <body>
